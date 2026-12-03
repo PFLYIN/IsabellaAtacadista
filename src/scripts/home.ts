@@ -1,5 +1,7 @@
 import { gsap, ScrollTrigger, pronto, reduzido, aoRolar } from './motion';
 import { iniciarSeda } from './seda';
+import { iniciarArara } from './3d/arara';
+import { iniciarCortina } from './3d/cortina';
 
 
 // 1. Seda + entrada do título
@@ -35,62 +37,58 @@ if (!reduzido) {
   });
 }
 
-// 3. Arara: os cabides deslizam pela barra e balançam quando a cliente arrasta.
-//    No PC a arara tem profundidade (os cabides das pontas giram e vão para trás);
-//    no celular é um carrossel de arrastar, mais leve. Quem pede "reduzir movimento" vê tudo parado.
+// 3. Arara: um aro dourado que gira, com as peças em tecido de verdade (WebGL).
+//    Sem WebGL, ou para quem pede "reduzir movimento", fica a fileira simples de cabides.
+const secaoArara = document.querySelector<HTMLElement>('.arara');
 const trilho = document.querySelector<HTMLElement>('[data-arara-trilho]');
-if (trilho) {
-  const cabides = [...trilho.querySelectorAll<HTMLElement>('[data-cabide]')];
-  const fisica = cabides.map((_, i) => ({ a: 0, v: 0, k: 0.8 + ((i * 37) % 10) / 25 }));
-  const largo = matchMedia('(min-width: 761px)');
-  let centros: number[] = [];
-  let visivel = false, mexendo = false, xAnt = trilho.scrollLeft;
-
-  const medir = () => {
-    const esq = trilho.getBoundingClientRect().left;
-    centros = cabides.map((c) => esq + c.offsetLeft + c.offsetWidth / 2);
-  };
-  const desenhar = () => {
-    const meio = innerWidth / 2;
-    let ativo = false;
-    cabides.forEach((c, i) => {
-      const f = fisica[i];
-      // mola com atrito: o cabide volta para o lugar balançando
-      f.v += -f.a * 0.05 * f.k;
-      f.v *= 0.93;
-      f.a = Math.max(-8, Math.min(8, f.a + f.v));
-      if (Math.abs(f.a) > 0.03 || Math.abs(f.v) > 0.03) ativo = true;
-      let t = `rotate(${f.a.toFixed(2)}deg)`;
-      if (largo.matches) {
-        const d = Math.max(-1.3, Math.min(1.3, (centros[i] - trilho.scrollLeft - meio) / meio));
-        t = `perspective(1200px) translateZ(${(-Math.abs(d) * 110).toFixed(1)}px) rotateY(${(d * -26).toFixed(2)}deg) ${t}`;
-      }
-      c.style.transform = t;
-    });
-    return ativo;
-  };
-
-  if (!reduzido) {
-    medir();
-    desenhar();
-    new ResizeObserver(() => { medir(); desenhar(); }).observe(trilho);
-    new IntersectionObserver(([e]) => (visivel = e.isIntersecting)).observe(trilho);
-
-    trilho.addEventListener('scroll', () => {
-      const dx = trilho.scrollLeft - xAnt;
-      xAnt = trilho.scrollLeft;
-      // empurrão proporcional à velocidade, para o lado contrário do movimento
-      fisica.forEach((f) => (f.v = Math.max(-0.9, Math.min(0.9, f.v - dx * 0.012 * f.k))));
-      mexendo = true;
-    }, { passive: true });
-
-    gsap.ticker.add(() => {
-      if (!visivel || !mexendo) return;
-      mexendo = desenhar();
-    });
+const glArara = document.querySelector<HTMLCanvasElement>('[data-arara-gl]');
+let arara3d: ReturnType<typeof iniciarArara> = null;
+if (secaoArara && trilho && glArara && !reduzido) {
+  const itens = [...trilho.querySelectorAll<HTMLElement>('[data-cabide]')];
+  const pecas = itens.map((li) => ({
+    nome: li.dataset.nome || '', link: li.querySelector('a')!.href, textura: li.dataset.textura || '', info: li.dataset.info || '',
+  }));
+  const legenda = secaoArara.querySelector<HTMLElement>('[data-arara-legenda]')!;
+  const num = legenda.querySelector<HTMLElement>('[data-arara-num]')!;
+  const nome = legenda.querySelector<HTMLAnchorElement>('[data-arara-nome]')!;
+  const info = legenda.querySelector<HTMLElement>('[data-arara-info]')!;
+  let rotulo: string | null = null;
+  glArara.hidden = false;
+  arara3d = iniciarArara({
+    canvas: glArara,
+    pecas,
+    aoMudar: (i) => {
+      const p = pecas[i];
+      num.textContent = String(i + 1);
+      nome.textContent = p.nome;
+      nome.href = p.link;
+      info.textContent = p.info;
+      gsap.fromTo([nome, info], { yPercent: 35, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.55, ease: 'expo.out', stagger: 0.04, overwrite: true });
+    },
+    cursor: (t) => {
+      if (t === rotulo) return;
+      rotulo = t;
+      if (t) glArara.dataset.cursor = t;
+      else delete glArara.dataset.cursor;
+      glArara.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
+    },
+  });
+  if (arara3d) {
+    secaoArara.classList.add('em-3d');
+    legenda.hidden = false;
+    const dica = secaoArara.querySelector<HTMLElement>('[data-arara-dica]');
+    if (dica?.dataset.araraDica) dica.textContent = dica.dataset.araraDica;
+    // a legenda só passa a ser anunciada depois que a pessoa mexe (a entrada girando não conta)
+    const anunciar = () => legenda.setAttribute('aria-live', 'polite');
+    glArara.addEventListener('keydown', anunciar, { once: true });
+    document.querySelectorAll('[data-arara-seta]').forEach((b) => b.addEventListener('click', anunciar, { once: true }));
+  } else {
+    glArara.hidden = true;
   }
+}
 
-  // PC: arrastar com o mouse (com embalo ao soltar)
+if (trilho && !arara3d) {
+  // fileira simples: arrastar com o mouse (com embalo ao soltar)
   let segurando = false, x0 = 0, s0 = 0, movido = 0, vel = 0, ultimoX = 0;
   trilho.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
@@ -115,23 +113,50 @@ if (trilho) {
   });
   trilho.addEventListener('click', (e) => { if (movido > 6) { e.preventDefault(); e.stopPropagation(); movido = 0; } }, true);
   trilho.addEventListener('dragstart', (e) => e.preventDefault());
-
-  // setas (PC)
-  document.querySelectorAll<HTMLButtonElement>('[data-arara-seta]').forEach((b) =>
-    b.addEventListener('click', () => {
-      const passo = (cabides[0]?.offsetWidth ?? 240) * 2;
-      trilho.scrollBy({ left: Number(b.dataset.araraSeta) * passo, behavior: reduzido ? 'auto' : 'smooth' });
-    }),
-  );
 }
 
-// 4. Provadores: no PC a cortina abre ao passar o mouse (CSS); no toque e no teclado, ao clicar
+// setas: giram a arara (ou rolam a fileira)
+document.querySelectorAll<HTMLButtonElement>('[data-arara-seta]').forEach((b) =>
+  b.addEventListener('click', () => {
+    const d = Number(b.dataset.araraSeta);
+    if (arara3d) return arara3d.proxima(d);
+    const passo = (trilho?.querySelector<HTMLElement>('[data-cabide]')?.offsetWidth ?? 240) * 2;
+    trilho?.scrollBy({ left: d * passo, behavior: reduzido ? 'auto' : 'smooth' });
+  }),
+);
+
+// 4. Provadores: cortinas de veludo em WebGL (sem WebGL, ficam as cortinas em CSS).
+//    No PC abrem ao passar o mouse; no celular abrem sozinhas quando o provador chega
+//    no meio da tela; o toque e o teclado abrem e fecham.
+const comMouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 document.querySelectorAll<HTMLElement>('[data-provador]').forEach((p) => {
   const botao = p.querySelector<HTMLButtonElement>('[data-cortina]');
-  botao?.addEventListener('click', () => {
-    const aberto = p.classList.toggle('aberto');
+  const cabine = p.querySelector<HTMLElement>('.provador__cabine');
+  if (!botao || !cabine) return;
+  let cortina: ReturnType<typeof iniciarCortina> = null;
+  if (!reduzido) {
+    const cv = document.createElement('canvas');
+    cv.className = 'cortina-gl';
+    cv.setAttribute('aria-hidden', 'true');
+    botao.append(cv);
+    cortina = iniciarCortina(cabine, cv);
+    if (cortina) p.classList.add('provador--3d');
+    else cv.remove();
+  }
+  let mouseDentro = false;
+  const atualizar = () => cortina?.abrir(p.classList.contains('aberto') || mouseDentro);
+  const marcar = (aberto: boolean) => {
+    p.classList.toggle('aberto', aberto);
     botao.setAttribute('aria-expanded', String(aberto));
-  });
+    atualizar();
+  };
+  botao.addEventListener('click', () => marcar(!p.classList.contains('aberto')));
+  if (comMouse) {
+    p.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { mouseDentro = true; atualizar(); } });
+    p.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { mouseDentro = false; atualizar(); } });
+  } else if (cortina) {
+    new IntersectionObserver(([en]) => marcar(en.isIntersecting), { rootMargin: '-40% 0px -40% 0px' }).observe(cabine);
+  }
 });
 
 // 5. Faixa: corre sozinha e acelera/inverte com a rolagem

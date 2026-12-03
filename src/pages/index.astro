@@ -1,5 +1,5 @@
 ---
-import { Picture, Image } from 'astro:assets';
+import { Picture, Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import ProdutoCard from '../components/ProdutoCard.astro';
 import { produtos, destaques, porCategoria } from '../lib/produtos';
@@ -8,6 +8,9 @@ import fundadora from '../assets/marca/fundadora.jpg';
 import '../styles/home.css';
 
 const arara = [...destaques(), ...produtos.filter((p) => !destaques().includes(p))].slice(0, 14);
+// fotos que viram o tecido da arara 3D
+const texturas = await Promise.all(arara.map((p) => getImage({ src: p.fotos[0], width: 640, format: 'webp' })));
+const infoPeca = (p: (typeof arara)[number]) => (p.cores.length > 1 ? `${p.cores.length} cores` : (p.cores[0] ?? categorias[p.categoria].nome));
 const maisPecas = produtos.filter((p) => !arara.includes(p)).slice(0, 8);
 const colecoes = (Object.keys(categorias) as Categoria[]).map((c) => {
   const itens = porCategoria(c);
@@ -53,13 +56,14 @@ const zapOi = linkWhatsApp('Olá! Vim pelo site da Isabella Atacadista e gostari
   <section class="arara" data-tema-secao="ameixa" aria-labelledby="arara-titulo">
     <header class="arara__topo conteiner">
       <h2 id="arara-titulo">Na arara agora</h2>
-      <p>Arraste os cabides para o lado e toque na peça que gostar para ver todas as fotos.</p>
+      <p data-arara-dica="Arraste para o lado e a arara gira. Toque na peça da frente para ver todas as fotos.">Arraste os cabides para o lado e toque na peça que gostar para ver todas as fotos.</p>
     </header>
     <div class="arara__palco" data-arara>
+      <canvas class="arara__gl" data-arara-gl tabindex="0" hidden aria-label={`Arara giratória com ${arara.length} peças. Use as setas do teclado para girar e Enter para abrir a peça da frente.`}></canvas>
       <div class="arara__barra" aria-hidden="true"><i></i><i></i></div>
       <ul class="arara__trilho" data-arara-trilho aria-label="Peças na arara">
-        {arara.map((p) => (
-          <li class="cabide" data-cabide>
+        {arara.map((p, i) => (
+          <li class="cabide" data-cabide data-nome={p.nome} data-info={infoPeca(p)} data-textura={texturas[i].src}>
             <a href={url(`produto/${p.slug}`)} draggable="false" data-cursor="Ver peça">
               <svg class="cabide__arame" viewBox="0 0 200 92" aria-hidden="true">
                 <path d="M100 40V31c0-5 9-7 9-16 0-7-5-11-9-11s-9 3-9 9" />
@@ -70,7 +74,7 @@ const zapOi = linkWhatsApp('Olá! Vim pelo site da Isabella Atacadista e gostari
               </span>
               <span class="cabide__etiqueta">
                 <span class="cabide__nome">{p.nome}</span>
-                <span class="cabide__info">{p.cores.length > 1 ? `${p.cores.length} cores` : (p.cores[0] ?? categorias[p.categoria].nome)}</span>
+                <span class="cabide__info">{infoPeca(p)}</span>
               </span>
             </a>
           </li>
@@ -78,6 +82,11 @@ const zapOi = linkWhatsApp('Olá! Vim pelo site da Isabella Atacadista e gostari
       </ul>
     </div>
     <div class="arara__rodape conteiner">
+      <p class="arara__legenda" data-arara-legenda hidden>
+        <span class="arara__num"><span data-arara-num>1</span> de {arara.length}</span>
+        <a class="arara__nome" data-arara-nome href={url(`produto/${arara[0].slug}`)}>{arara[0].nome}</a>
+        <span class="arara__info" data-arara-info>{infoPeca(arara[0])}</span>
+      </p>
       <div class="arara__setas">
         <button type="button" data-arara-seta="-1" aria-label="Ver peças anteriores">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg>

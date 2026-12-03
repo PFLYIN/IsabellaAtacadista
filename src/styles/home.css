@@ -68,7 +68,7 @@
 .arara__trilho::-webkit-scrollbar { display: none; }
 .arara__trilho.arrastando { cursor: grabbing; }
 .arara__trilho.arrastando a { pointer-events: none; }
-.cabide { flex: 0 0 var(--w); transform-origin: 50% calc(var(--w) * 0.05); will-change: transform; }
+.cabide { flex: 0 0 var(--w); }
 .cabide a { display: block; -webkit-user-drag: none; }
 .cabide__arame {
   position: relative; z-index: 1; display: block; width: 100%; height: auto; overflow: visible;
@@ -90,6 +90,28 @@
 .arara__setas button { width: 3.2rem; height: 3.2rem; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 55%, transparent); transition: background 0.3s, color 0.3s; }
 .arara__setas button:hover { background: var(--seda); color: var(--ameixa); }
 .arara__setas svg { width: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.6; }
+/* modo 3D: o aro dourado em WebGL ocupa o palco; a fileira de cabides some */
+.arara__gl { display: block; width: 100%; height: clamp(520px, 78vh, 880px); touch-action: pan-y; cursor: grab; outline: none; -webkit-tap-highlight-color: transparent; }
+.arara__gl[hidden] { display: none; }
+.arara__gl.arrastando { cursor: grabbing; }
+.arara__gl:focus-visible { box-shadow: inset 0 0 0 2px var(--ouro); border-radius: 12px; }
+.arara.em-3d .arara__barra, .arara.em-3d .arara__trilho { display: none; }
+/* luz de vitrine atrás da arara */
+.arara.em-3d .arara__palco { margin-block: clamp(-2.5rem, -3vw, -1rem) 0.5rem; background: radial-gradient(ellipse 46% 52% at 50% 56%, rgb(181 103 111 / 0.26), rgb(90 26 46 / 0.14) 55%, transparent 75%); }
+.arara.em-3d .arara__rodape { display: grid; grid-template-columns: 1fr auto auto; align-items: end; gap: 1.2rem 1.6rem; }
+.arara__legenda { display: grid; gap: 0.3rem; justify-items: start; min-width: 0; }
+.arara__legenda[hidden] { display: none; }
+.arara__num { font-size: var(--t-0); opacity: 0.7; font-variant-numeric: tabular-nums; }
+.arara__nome { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: var(--t-3); line-height: 1.05; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+.arara__nome:hover { text-decoration-color: currentColor; }
+.arara__info { font-size: var(--t-0); opacity: 0.8; }
+@media (max-width: 760px) {
+  .arara__gl { height: min(68svh, 580px); min-height: 430px; }
+  .arara.em-3d .arara__rodape { grid-template-columns: auto 1fr; }
+  .arara.em-3d .arara__rodape .botao { justify-self: end; white-space: nowrap; }
+  .arara.em-3d .arara__legenda { grid-column: 1 / -1; justify-items: center; text-align: center; }
+  .arara.em-3d .arara__setas { display: flex; }
+}
 @media (max-width: 760px) {
   .arara { --w: 62vw; }
   .arara__trilho { scroll-snap-type: x mandatory; padding-inline: 19vw; cursor: auto; }
@@ -146,6 +168,9 @@
   .provador:hover .provador__foto img { scale: 1; }
   .provador:hover .provador__dentro { opacity: 1; translate: 0 0; visibility: visible; transition-delay: 0.35s; }
 }
+/* cortinas em WebGL: o canvas fica no lugar das cortinas em CSS */
+.cortina-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.provador--3d .cortina-lado, .provador--3d .provador__varao { display: none; }
 @media (max-width: 760px) {
   .provadores__grade { grid-template-columns: 1fr; gap: 2.5rem; }
   .provador__cabine { aspect-ratio: 4 / 5; }

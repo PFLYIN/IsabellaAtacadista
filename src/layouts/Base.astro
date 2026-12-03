@@ -3,7 +3,7 @@ import '../styles/global.css';
 import '../styles/layout.css';
 import { site, url, categorias } from '../lib/site';
 import Sacola from '../components/Sacola.astro';
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import simbolo from '../assets/marca/simbolo.png';
 
 interface Props {
@@ -12,6 +12,8 @@ interface Props {
   tema?: 'blush' | 'ameixa' | 'seda';
   imagemSocial?: string;
 }
+// imagem pequena do símbolo: a entrada lê os pixels dela para montar o pó dourado
+const simboloPo = await getImage({ src: simbolo, width: 200, format: 'png' });
 const { titulo, descricao = site.descricao, tema = 'blush', imagemSocial } = Astro.props;
 const tituloFinal = titulo ? `${titulo} | ${site.nome}` : `${site.nome} · ${site.slogan}`;
 const canonico = new URL(Astro.url.pathname, Astro.site);
@@ -49,6 +51,7 @@ const ativo = (c: string) => (atual === url(c).replace(/\/$/, '') ? 'page' : und
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
     <div class="cortina" aria-hidden="true">
+      <canvas class="cortina__po" data-po={simboloPo.src}></canvas>
       <p class="cortina__nome"><span>Isabella Atacadista</span></p>
     </div>
 

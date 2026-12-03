@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { prepararPo } from './3d/po';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -36,7 +37,7 @@ export function aoRolar(fn: () => void) {
 let resolver!: () => void;
 export const pronto = new Promise<void>((r) => (resolver = r));
 
-function cortina() {
+async function cortina() {
   const el = document.querySelector<HTMLElement>('.cortina');
   if (!el || document.documentElement.classList.contains('sem-cortina')) {
     el?.remove();
@@ -45,13 +46,39 @@ function cortina() {
   }
   try { sessionStorage.setItem('isa-visto', '1'); } catch {}
   travarRolagem(true);
-  gsap
-    .timeline({ defaults: { ease: 'expo.inOut' } })
-    .from('.cortina__nome span', { yPercent: 110, duration: 1.1, ease: 'expo.out' })
-    .to('.cortina__nome span', { yPercent: -110, duration: 0.8, ease: 'expo.in' }, '+=0.25')
-    .to(el, { clipPath: 'inset(0 0 100% 0)', duration: 1.1 }, '-=0.25')
-    .add(() => resolver(), '-=0.6')
-    .add(() => { el.remove(); travarRolagem(false); });
+  const nome = '.cortina__nome span';
+  gsap.set(nome, { yPercent: 110 });
+  // pó dourado que forma o símbolo (se não der, fica só o nome subindo)
+  const cv = el.querySelector<HTMLCanvasElement>('.cortina__po');
+  const altura = Math.round(Math.min(innerHeight * 0.36, innerWidth * 0.5, 340));
+  const po = cv?.dataset.po ? await prepararPo(cv, cv.dataset.po, altura).catch(() => null) : null;
+  const fim = () => { po?.parar(); el.remove(); travarRolagem(false); };
+  if (!po) {
+    cv?.remove();
+    gsap
+      .timeline({ defaults: { ease: 'expo.inOut' } })
+      .to(nome, { yPercent: 0, duration: 1.1, ease: 'expo.out' })
+      .to(nome, { yPercent: -110, duration: 0.8, ease: 'expo.in' }, '+=0.25')
+      .to(el, { clipPath: 'inset(0 0 100% 0)', duration: 1.1 }, '-=0.25')
+      .add(() => resolver(), '-=0.6')
+      .add(fim);
+    return;
+  }
+  el.classList.add('com-po');
+  el.style.setProperty('--simbolo', `${altura}px`);
+  po.comecar();
+  const tl = gsap
+    .timeline()
+    .to(nome, { yPercent: 0, duration: 1.1, ease: 'expo.out' }, 0.95)
+    .to(nome, { yPercent: -110, duration: 0.7, ease: 'expo.in' }, 2.15)
+    .to(po, { saida: 1, duration: 1.2, ease: 'power2.in' }, 2.2)
+    .to(el, { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut' }, 2.6)
+    .add(() => resolver(), 2.95)
+    .add(fim);
+  // quem tem pressa: um toque ou uma tecla acelera a entrada
+  const pular = () => tl.timeScale(4);
+  addEventListener('pointerdown', pular, { once: true });
+  addEventListener('keydown', pular, { once: true });
 }
 
 /** Seções com data-tema-secao mudam a cor de fundo da página inteira. */
