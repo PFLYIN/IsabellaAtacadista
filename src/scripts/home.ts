@@ -28,34 +28,74 @@ if (!reduzido) {
   });
 }
 
-// 2. Manifesto: as palavras acendem conforme a rolagem
+// 2. Manifesto: quando a frase entra na tela, as palavras acendem uma vez e ficam acesas
 if (!reduzido) {
-  gsap.to('[data-manifesto] .palavra', {
-    opacity: 1, ease: 'none', stagger: 0.1,
-    scrollTrigger: { trigger: '[data-manifesto]', start: 'top 85%', end: 'center 55%', scrub: 0.6 },
+  gsap.from('[data-manifesto] .palavra', {
+    opacity: 0.15, duration: 0.9, ease: 'power2.out', stagger: 0.035,
+    scrollTrigger: { trigger: '[data-manifesto]', start: 'top 70%', once: true },
   });
-} else {
-  gsap.set('[data-manifesto] .palavra', { opacity: 1 });
 }
 
-// 3. Anel 3D: a rolagem gira a roda
+// 3. Anel 3D: gira devagar sozinho, acelera com a rolagem e pode ser arrastado.
+//    Não prende a página: a rolagem segue normal.
 const roda = document.querySelector<HTMLElement>('[data-roda]');
-if (roda) {
-  if (reduzido) {
-    roda.style.setProperty('--giro', '0deg');
-  } else {
-    gsap.fromTo(roda, { '--giro': '20deg' }, {
-      '--giro': '-340deg', ease: 'none',
-      scrollTrigger: { trigger: '[data-anel]', start: 'top top', end: '+=220%', pin: true, scrub: 1 },
-    });
-    // e o mouse inclina o palco
-    const palco = document.querySelector<HTMLElement>('.anel__palco')!;
-    const rx = gsap.quickTo(roda, 'rotationX', { duration: 1, ease: 'power3' });
-    palco.addEventListener('pointermove', (e) => {
-      const r = palco.getBoundingClientRect();
-      rx(((e.clientY - r.top) / r.height - 0.5) * -8);
-    });
-  }
+const palco = document.querySelector<HTMLElement>('.anel__palco');
+if (roda && palco) {
+  let giro = 20, vel = 0, incl = 0, inclAlvo = 0;
+  let visivel = false, arrastando = false, xAnt = 0, movido = 0;
+  const base = reduzido ? 0 : -7; // graus por segundo
+  const itens = [...roda.querySelectorAll<HTMLElement>('.anel__item')];
+  const passo = 360 / itens.length;
+  const desenhar = () => {
+    roda.style.setProperty('--giro', `${giro}deg`);
+    roda.style.setProperty('--incl', `${incl}deg`);
+    itens.forEach((el, i) => el.classList.toggle('costas', Math.cos(((i * passo + giro) * Math.PI) / 180) < 0.05));
+  };
+  desenhar();
+
+  new IntersectionObserver(([e]) => (visivel = e.isIntersecting)).observe(palco);
+
+  let yAnt = scrollY;
+  aoRolar(() => {
+    const d = scrollY - yAnt;
+    yAnt = scrollY;
+    if (visivel && !reduzido) vel = gsap.utils.clamp(-6, 6, vel - d * 0.04);
+  });
+
+  palco.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    arrastando = true; xAnt = e.clientX; movido = 0; vel = 0;
+    palco.classList.add('arrastando');
+  });
+  addEventListener('pointermove', (e) => {
+    if (!arrastando) {
+      if (!reduzido && e.pointerType === 'mouse' && visivel) {
+        const r = palco.getBoundingClientRect();
+        inclAlvo = ((e.clientY - r.top) / r.height - 0.5) * -8;
+      }
+      return;
+    }
+    const dx = e.clientX - xAnt;
+    xAnt = e.clientX;
+    movido += Math.abs(dx);
+    giro += dx * 0.28;
+    vel = reduzido ? 0 : dx * 0.28;
+    desenhar();
+  });
+  const soltar = () => { arrastando = false; palco.classList.remove('arrastando'); };
+  addEventListener('pointerup', soltar);
+  addEventListener('pointercancel', soltar);
+  // arrastou? então não abre o produto sem querer
+  palco.addEventListener('click', (e) => { if (movido > 8) { e.preventDefault(); e.stopPropagation(); } }, true);
+  palco.addEventListener('dragstart', (e) => e.preventDefault());
+
+  gsap.ticker.add((_t, dt) => {
+    if (!visivel || arrastando) return;
+    giro += (base * dt) / 1000 + vel;
+    vel *= 0.93;
+    incl += (inclAlvo - incl) * 0.06;
+    desenhar();
+  });
 }
 
 // 4. Coleções: rolagem horizontal (só em telas largas)
@@ -95,20 +135,10 @@ if (faixa && !reduzido) {
   });
 }
 
-// 6. Novidades: colunas em velocidades diferentes
-mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)', () => {
-  gsap.utils.toArray<HTMLElement>('.novidades__item').forEach((el, i) => {
-    gsap.to(el, {
-      y: [0, -70, -20, -110][i % 4], ease: 'none',
-      scrollTrigger: { trigger: '.novidades__grade', start: 'top bottom', end: 'bottom top', scrub: true },
-    });
-  });
-});
-
-// 7. Fundadora: o círculo (como o do logo) se abre
+// 6. Fundadora: o círculo (como o do logo) se abre
 if (!reduzido) {
-  gsap.fromTo('[data-fundadora-foto]', { clipPath: 'circle(30% at 50% 42%)' }, {
-    clipPath: 'circle(75% at 50% 42%)', ease: 'none',
+  gsap.fromTo('[data-fundadora-foto]', { clipPath: 'circle(44% at 50% 45%)' }, {
+    clipPath: 'circle(75% at 50% 45%)', ease: 'none',
     scrollTrigger: { trigger: '[data-fundadora]', start: 'top 75%', end: 'center 45%', scrub: true },
   });
 }

@@ -54,16 +54,17 @@ const zapOi = linkWhatsApp('Olá! Vim pelo site da Isabella Atacadista e gostari
     <div class="anel__palco">
       <div class="anel__centro">
         <h2 id="anel-titulo">Destaques<br /><span class="italico">da coleção</span></h2>
-        <a class="link-sublinhado" href={url('catalogo')}>Ver todas as {produtos.length} peças</a>
+        <a class="botao botao--claro" href={url('catalogo')}>Ver todas as {produtos.length} peças</a>
       </div>
       <div class="anel__roda" data-roda style={`--n:${anel.length}`}>
         {anel.map((p, i) => (
-          <a class="anel__item" href={url(`produto/${p.slug}`)} style={`--i:${i}`} data-cursor="Ver peça">
-            <Image src={p.fotos[0]} alt={p.nome} format="webp" widths={[280, 440]} sizes="(max-width: 700px) 38vw, 18vw" loading="lazy" />
+          <a class="anel__item" href={url(`produto/${p.slug}`)} style={`--i:${i}`} data-cursor="Ver peça" draggable="false">
+            <Image src={p.fotos[0]} alt="" format="webp" widths={[280, 440, 600]} sizes="(max-width: 700px) 56vw, 18vw" loading="lazy" draggable="false" />
             <span>{p.nome}</span>
           </a>
         ))}
       </div>
+      <p class="anel__dica" aria-hidden="true">Arraste para girar</p>
     </div>
   </section>
 
@@ -93,7 +94,7 @@ const zapOi = linkWhatsApp('Olá! Vim pelo site da Isabella Atacadista e gostari
   <div class="faixa" aria-hidden="true" data-faixa>
     <div class="faixa__trilho">
       {[0, 1].map(() => (
-        <p>Atacado e varejo <i>✦</i> Moda evangélica <i>✦</i> Juranda, Paraná <i>✦</i> Desde {site.desde} <i>✦</i> Enviamos para todo o Brasil <i>✦</i>&nbsp;</p>
+        <p>Atacado e varejo <i>✦</i> Moda evangélica <i>✦</i> Juranda, Paraná <i>✦</i> Loja própria desde {site.desde} <i>✦</i> Enviamos para todo o Brasil <i>✦</i>&nbsp;</p>
       ))}
     </div>
   </div>
@@ -118,10 +119,11 @@ const zapOi = linkWhatsApp('Olá! Vim pelo site da Isabella Atacadista e gostari
       <div class="fundadora__texto">
         <h2 id="fundadora-titulo">{site.anosDeVendas} anos vendendo<br /><span class="italico">com o mesmo cuidado</span></h2>
         <p>
-          A {site.fundadora} começou a Isabella em {site.desde}, entregando peças de cidade em cidade para quem queria revender ou comprar direto.
+          A {site.fundadora} trabalha com vendas há {site.anosDeVendas} anos. Em {site.desde}, abriu a própria loja, a Isabella,
+          entregando peças de cidade em cidade para quem queria revender ou comprar direto.
           Hoje a loja é referência em vestidos no atacado e no varejo, sem perder o atendimento de quem conhece cada cliente pelo nome.
         </p>
-        <a class="link-sublinhado" href={url('sobre')}>Conheça a nossa história</a>
+        <a class="botao botao--contorno" href={url('sobre')}>Conheça a nossa história</a>
       </div>
     </div>
   </section>
@@ -140,7 +142,8 @@ const zapOi = linkWhatsApp('Olá! Vim pelo site da Isabella Atacadista e gostari
   <section class="final" data-tema-secao="ameixa">
     <h2 class="final__titulo">Vamos montar<br /><span class="italico">o seu pedido?</span></h2>
     <a class="final__botao" href={zapOi} target="_blank" rel="noopener" data-magnetico="0.5" data-cursor="Abrir conversa">
-      Chamar no WhatsApp
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3Z"/></svg>
+      <span>Chamar no WhatsApp</span>
     </a>
   </section>
 </Base>

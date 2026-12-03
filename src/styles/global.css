@@ -110,8 +110,14 @@ body[data-tema='ameixa']::after { mix-blend-mode: screen; opacity: 0.05; }
 .botao svg { width: 1.2em; height: 1.2em; flex: none; }
 .botao[disabled] { opacity: 0.45; pointer-events: none; }
 
-.link-sublinhado { background: linear-gradient(currentColor 0 0) 0 100% / 0 1px no-repeat; transition: background-size 0.5s var(--ease); padding-bottom: 2px; }
-.link-sublinhado:hover { background-size: 100% 1px; }
+/* sublinhado sempre visível (fraco), e cheio ao passar o mouse */
+.link-sublinhado {
+  background:
+    linear-gradient(currentColor 0 0) 0 100% / 0 1px no-repeat,
+    linear-gradient(color-mix(in srgb, currentColor 40%, transparent) 0 0) 0 100% / 100% 1px no-repeat;
+  transition: background-size 0.5s var(--ease); padding-bottom: 2px;
+}
+.link-sublinhado:hover, .link-sublinhado:focus-visible { background-size: 100% 1px, 100% 1px; }
 
 /* ============ Cursor ============ */
 .cursor { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; display: none; opacity: 0; transition: opacity 0.3s; }

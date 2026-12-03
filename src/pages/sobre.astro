@@ -19,7 +19,7 @@ const anos = new Date().getFullYear() - site.desde;
   <section class="historia conteiner">
     <div class="historia__texto">
       <p class="historia__abre">
-        A Isabella Atacadista começou em {site.desde}, com entregas de cidade em cidade pela região, levando peças de qualidade para quem queria revender ou comprar direto.
+        A Isabel trabalha com vendas há {site.anosDeVendas} anos. Em {site.desde}, abriu a própria loja, a Isabella Atacadista, com entregas de cidade em cidade pela região, levando peças de qualidade para quem queria revender ou comprar direto.
       </p>
       <p>
         O que começou com muita dedicação virou referência em vestidos no atacado e no varejo, com preço justo e um atendimento que coloca as pessoas em primeiro lugar.
@@ -29,8 +29,8 @@ const anos = new Date().getFullYear() - site.desde;
       </p>
     </div>
     <dl class="historia__numeros">
-      <div><dt>anos de loja</dt><dd>{anos}+</dd></div>
-      <div><dt>anos de experiência em vendas</dt><dd>{site.anosDeVendas}</dd></div>
+      <div><dt>anos de experiência da Isabel em vendas</dt><dd>{site.anosDeVendas}</dd></div>
+      <div><dt>anos de loja própria, aberta em {site.desde}</dt><dd>{anos}</dd></div>
     </dl>
   </section>
 
@@ -78,7 +78,7 @@ const anos = new Date().getFullYear() - site.desde;
   .sobre-topo__logo { width: clamp(120px, 16vw, 240px); }
   .historia { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); padding-bottom: clamp(5rem, 10vw, 8rem); }
   .historia__texto { display: grid; gap: 1.2rem; font-family: var(--serif); font-size: var(--t-2); line-height: 1.5; max-width: 38ch; }
-  .historia__abre::first-letter { float: left; font-size: 4.4em; line-height: 0.8; padding: 0.06em 0.12em 0 0; font-style: italic; color: var(--rose-escuro); }
+  .historia__abre { font-size: 1.15em; font-style: italic; }
   .historia__numeros { margin: 0; display: grid; gap: 2rem; align-content: start; }
   .historia__numeros div { display: flex; flex-direction: column-reverse; border-top: 1px solid color-mix(in srgb, var(--ameixa) 25%, transparent); padding-top: 1rem; }
   .historia__numeros dd { margin: 0; font-family: var(--serif); font-style: italic; font-size: var(--t-5); line-height: 0.9; color: var(--rose-escuro); }

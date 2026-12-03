@@ -53,11 +53,13 @@ src/produtos/
 ```yaml
 ---
 nome: "Vestido Ester"
-linha: "Miss Iris"            # aparece pequeno acima do nome
+linha: "Miss Iris"            # aparece como "Coleção Miss Iris" acima do nome
 preco_varejo: 189.90          # vazio = "Preço sob consulta"
 preco_atacado: 129.90
-tamanhos: ["P", "M", "G", "GG"]   # [] = não mostra escolha de tamanho
+tamanhos: ["P", "M", "G", "GG"]   # [] = usa os tamanhos padrão de src/lib/site.ts
 cores: ["Preto", "Vinho", "Terracota"]
+tecido: "Crepe"               # opcional, aparece em "Detalhes da peça"
+comprimento: "Midi, 1,15 m"   # opcional
 destaque: true                # aparece no carrossel 3D da página inicial
 ordem: 10                     # menor aparece primeiro
 esgotado: false
@@ -69,7 +71,8 @@ Pode deixar vazio.
 
 ## Dados da loja
 
-Telefone, Instagram, endereço, texto do atacado: tudo em [`src/lib/site.ts`](src/lib/site.ts).
+Telefone, Instagram, endereço, texto do atacado e os **tamanhos padrão** (usados quando o produto não diz quais tem): tudo em [`src/lib/site.ts`](src/lib/site.ts).
+Para uma peça de tamanho único, coloque `tamanhos: ["Único"]` no `info.md`.
 
 ## Domínio próprio (opcional)
 

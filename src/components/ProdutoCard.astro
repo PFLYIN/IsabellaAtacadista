@@ -31,10 +31,10 @@ const preco = formatarPreco(p.precoVarejo);
     )}
   </div>
   <div class="card__info">
-    <div>
-      <h3 class="card__nome">{p.nome}</h3>
-      <p class="card__linha">{p.linha}{p.cores.length > 1 && `, ${p.cores.length} cores`}</p>
-    </div>
-    <p class="card__preco">{preco ?? 'Consulte'}</p>
+    <h3 class="card__nome">{p.nome}</h3>
+    <p class="card__detalhe">
+      <span class="card__cores">{p.cores.length > 1 ? `${p.cores.length} cores` : p.cores[0] ?? ''}</span>
+      {preco ? <span class="card__preco">{preco}</span> : <span class="card__preco card__preco--consulta">Preço sob consulta</span>}
+    </p>
   </div>
 </a>

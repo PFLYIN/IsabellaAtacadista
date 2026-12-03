@@ -84,7 +84,10 @@ function topo() {
   aoRolar(() => {
     const y = scrollY;
     el.classList.toggle('solido', y > 40);
-    el.classList.toggle('escondido', y > 300 && y > ultimo && !document.body.classList.contains('menu-aberto'));
+    const esconder = y > 300 && y > ultimo && !document.body.classList.contains('menu-aberto');
+    el.classList.toggle('escondido', esconder);
+    // outras barras fixas (como os filtros da coleção) sobem quando o topo some
+    document.documentElement.classList.toggle('topo-escondido', esconder);
     ultimo = y;
   });
 }

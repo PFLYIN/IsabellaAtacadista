@@ -4,7 +4,7 @@
 //  As fotos aparecem em ordem alfabética: 01.jpg é a capa.
 // ============================================================
 import type { ImageMetadata } from 'astro';
-import { categorias, type Categoria } from './site';
+import { categorias, site, type Categoria } from './site';
 
 type Frontmatter = {
   nome?: string;
@@ -12,6 +12,8 @@ type Frontmatter = {
   preco_varejo?: number | string | null;
   preco_atacado?: number | string | null;
   tamanhos?: string[] | null;
+  tecido?: string | null;
+  comprimento?: string | null;
   cores?: string[] | null;
   destaque?: boolean;
   ordem?: number;
@@ -33,6 +35,8 @@ export type Produto = {
   precoVarejo: number | null;
   precoAtacado: number | null;
   tamanhos: string[];
+  tecido: string;
+  comprimento: string;
   cores: string[];
   destaque: boolean;
   esgotado: boolean;
@@ -86,7 +90,9 @@ const todos: Produto[] = Object.entries(infos)
       linha: fm.linha?.trim() || categorias[categoria as Categoria].nome,
       precoVarejo: preco(fm.preco_varejo),
       precoAtacado: preco(fm.preco_atacado),
-      tamanhos: (fm.tamanhos ?? []).map(String).filter(Boolean),
+      tamanhos: fm.tamanhos?.length ? fm.tamanhos.map(String).filter(Boolean) : [...site.tamanhosPadrao],
+      tecido: String(fm.tecido ?? '').trim(),
+      comprimento: String(fm.comprimento ?? '').trim(),
       cores: (fm.cores ?? []).map(String).filter(Boolean),
       destaque: !!fm.destaque,
       esgotado: !!fm.esgotado,

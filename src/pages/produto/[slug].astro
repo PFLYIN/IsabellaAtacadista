@@ -16,9 +16,14 @@ const miniatura = await getImage({ src: p.fotos[0], width: 160, format: 'webp' }
 const social = await getImage({ src: p.fotos[0], width: 1200, format: 'jpg' });
 const parecidos = produtos.filter((x) => x.categoria === p.categoria && x.slug !== p.slug).slice(0, 4);
 const pergunta = linkWhatsApp(`Olá! Vi o ${p.nome} no site da Isabella Atacadista. Pode me passar valores, cores e tamanhos disponíveis?`);
+const perguntaMedidas = linkWhatsApp(`Olá! Qual o tecido e as medidas do ${p.nome}?`);
+const categoria = categorias[p.categoria].nome;
+// "Miss Iris" vira "Coleção Miss Iris"; se a linha for só a categoria ("Conjuntos"), não mostra
+const rotuloLinha = !p.linha || p.linha === categoria ? '' : /^cole[çc][ãa]o/i.test(p.linha) ? p.linha : `Coleção ${p.linha}`;
 const descricao = p.descricao
   ? p.descricao.replace(/\s+/g, ' ').slice(0, 155)
-  : `${p.nome} da linha ${p.linha}, no atacado e no varejo. ${p.cores.length ? `Cores: ${p.cores.join(', ')}.` : ''}`;
+  : `${p.nome}${rotuloLinha ? ` da ${rotuloLinha}` : ''}, no atacado e no varejo. ${p.cores.length ? `Cores: ${p.cores.join(', ')}.` : ''}`;
+const faltaMedida = !p.tecido || !p.comprimento;
 ---
 
 <Base titulo={p.nome} descricao={descricao} tema="seda" imagemSocial={social.src}>
@@ -26,7 +31,7 @@ const descricao = p.descricao
     <nav class="produto__trilha" aria-label="Você está em">
       <a class="link-sublinhado" href={url('catalogo')}>Coleção</a>
       <span aria-hidden="true">/</span>
-      <a class="link-sublinhado" href={url(`catalogo?c=${p.categoria}`)}>{categorias[p.categoria].nome}</a>
+      <a class="link-sublinhado" href={url(`catalogo?c=${p.categoria}`)}>{categoria}</a>
     </nav>
 
     <div class="produto__grade">
@@ -37,9 +42,9 @@ const descricao = p.descricao
               <Picture
                 src={f}
                 alt={i === 0 ? p.nome : `${p.nome}, foto ${i + 1}`}
-                formats={i < 2 ? ['avif', 'webp'] : ['webp']}
-                widths={[480, 800, 1200]}
-                sizes="(max-width: 860px) 88vw, 50vw"
+                formats={i < 3 ? ['avif', 'webp'] : ['webp']}
+                widths={[400, 600, 800, 1200]}
+                sizes={i === 0 ? '(max-width: 860px) 88vw, 52vw' : '(max-width: 860px) 88vw, 26vw'}
                 loading={i === 0 ? 'eager' : 'lazy'}
                 fetchpriority={i === 0 ? 'high' : 'auto'}
               />
@@ -50,100 +55,129 @@ const descricao = p.descricao
       </div>
 
       <div class="info">
-        <div class="info__fixo">
-          <p class="info__linha">{p.linha}</p>
-          <h1 class="info__nome">{p.nome}</h1>
+        {rotuloLinha && <p class="info__linha">{rotuloLinha}</p>}
+        <h1 class="info__nome">{p.nome}</h1>
 
-          <dl class="info__precos">
-            {varejo || atacado ? (
-              <>
-                {varejo && <div><dt>Varejo</dt><dd>{varejo}</dd></div>}
-                {atacado && <div><dt>Atacado</dt><dd>{atacado}</dd></div>}
-              </>
-            ) : (
-              <div><dt class="sr-only">Preço</dt><dd class="info__consulta">Preço sob consulta pelo WhatsApp</dd></div>
-            )}
-          </dl>
+        <dl class="info__precos">
+          {varejo || atacado ? (
+            <>
+              {varejo && <div><dt>Varejo</dt><dd>{varejo}</dd></div>}
+              {atacado && <div><dt>Atacado</dt><dd>{atacado}</dd></div>}
+            </>
+          ) : (
+            <div><dt class="sr-only">Preço</dt><dd class="info__consulta">Preço sob consulta: a Isabel passa o valor pelo WhatsApp junto com o pedido.</dd></div>
+          )}
+        </dl>
 
-          <form class="info__form" data-produto-form
-            data-slug={p.slug} data-nome={p.nome} data-foto={miniatura.src} data-link={url(`produto/${p.slug}`)}>
-            {p.cores.length > 0 && (
-              <fieldset class="opcoes">
-                <legend>Cor<span data-cor-escolhida></span></legend>
-                <div class="opcoes__lista">
-                  {p.cores.map((c, i) => (
-                    <label class="opcao"><input type="radio" name="cor" value={c} checked={i === 0} /><span>{c}</span></label>
-                  ))}
-                </div>
-              </fieldset>
-            )}
-            {p.tamanhos.length > 0 && (
-              <fieldset class="opcoes">
-                <legend>Tamanho</legend>
-                <div class="opcoes__lista">
-                  {p.tamanhos.map((t, i) => (
-                    <label class="opcao"><input type="radio" name="tamanho" value={t} checked={i === 0} /><span>{t}</span></label>
-                  ))}
-                </div>
-              </fieldset>
-            )}
-            <div class="info__compra">
-              <div class="qtd" role="group" aria-label="Quantidade">
-                <button type="button" data-qtd="-1" aria-label="Diminuir quantidade">−</button>
-                <input type="number" name="qtd" value="1" min="1" max="999" inputmode="numeric" aria-label="Quantidade" />
-                <button type="button" data-qtd="1" aria-label="Aumentar quantidade">+</button>
+        <form class="info__form" data-produto-form
+          data-slug={p.slug} data-nome={p.nome} data-foto={miniatura.src} data-link={url(`produto/${p.slug}`)}>
+          {p.cores.length > 0 && (
+            <fieldset class="opcoes">
+              <legend>Cor<span data-cor-escolhida></span></legend>
+              <div class="opcoes__lista">
+                {p.cores.map((c, i) => (
+                  <label class="opcao"><input type="radio" name="cor" value={c} checked={i === 0} /><span>{c}</span></label>
+                ))}
               </div>
-              <button type="submit" class="botao info__adicionar" disabled={p.esgotado}>
-                {p.esgotado ? 'Esgotado' : 'Colocar na sacola'}
-              </button>
+            </fieldset>
+          )}
+          {p.tamanhos.length > 0 && (
+            <fieldset class="opcoes" data-tamanhos>
+              <legend>Tamanho</legend>
+              <div class="opcoes__lista">
+                {p.tamanhos.map((t, i) => (
+                  <label class="opcao opcao--tam"><input type="radio" name="tamanho" value={t} required={i === 0} /><span>{t}</span></label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          <div class="info__compra">
+            <div class="qtd" role="group" aria-label="Quantidade">
+              <button type="button" data-qtd="-1" aria-label="Diminuir quantidade">−</button>
+              <input type="number" name="qtd" value="1" min="1" max="999" inputmode="numeric" aria-label="Quantidade" />
+              <button type="button" data-qtd="1" aria-label="Aumentar quantidade">+</button>
             </div>
-          </form>
+            <button type="submit" class="botao info__adicionar" disabled={p.esgotado} data-adicionar>
+              {p.esgotado ? 'Esgotado' : 'Colocar na sacola'}
+            </button>
+          </div>
+        </form>
 
-          <a class="info__perguntar link-sublinhado" href={pergunta} target="_blank" rel="noopener">Tirar dúvidas sobre esta peça no WhatsApp</a>
+        <a class="info__perguntar link-sublinhado" href={pergunta} target="_blank" rel="noopener">Tirar dúvidas sobre esta peça no WhatsApp</a>
 
-          {p.descricao && <div class="info__descricao"><p.Descricao /></div>}
-        </div>
+        <section class="detalhes" aria-labelledby="detalhes-titulo">
+          <h2 id="detalhes-titulo">Detalhes da peça</h2>
+          <dl>
+            {p.tamanhos.length > 0 && <div><dt>Tamanhos</dt><dd>{p.tamanhos.join(', ')}</dd></div>}
+            {p.cores.length > 0 && <div><dt>Cores</dt><dd>{p.cores.join(', ')}</dd></div>}
+            {p.tecido && <div><dt>Tecido</dt><dd>{p.tecido}</dd></div>}
+            {p.comprimento && <div><dt>Comprimento</dt><dd>{p.comprimento}</dd></div>}
+          </dl>
+          {p.descricao && <div class="detalhes__texto"><p.Descricao /></div>}
+          {faltaMedida && (
+            <p class="detalhes__nota">
+              Quer saber {!p.tecido && !p.comprimento ? 'o tecido e as medidas' : !p.tecido ? 'o tecido' : 'as medidas'}?{' '}
+              <a class="link-sublinhado" href={perguntaMedidas} target="_blank" rel="noopener">Pergunte no WhatsApp</a>
+            </p>
+          )}
+        </section>
       </div>
     </div>
   </article>
 
   {parecidos.length > 0 && (
     <section class="parecidos conteiner" aria-labelledby="parecidos-titulo">
-      <h2 id="parecidos-titulo">Também da coleção de {categorias[p.categoria].nome.toLowerCase()}</h2>
+      <h2 id="parecidos-titulo">Também da coleção de {categoria.toLowerCase()}</h2>
       <div class="parecidos__grade">
         {parecidos.map((x) => <ProdutoCard produto={x} />)}
       </div>
     </section>
   )}
+
+  {!p.esgotado && (
+    <div class="barra-compra" data-barra-compra aria-hidden="true">
+      <div class="barra-compra__texto">
+        <p class="barra-compra__nome">{p.nome}</p>
+        <p class="barra-compra__escolha" data-barra-escolha></p>
+      </div>
+      <button type="button" class="botao" data-barra-adicionar tabindex="-1">Colocar na sacola</button>
+    </div>
+  )}
 </Base>
 
 <style>
   .produto { padding: calc(var(--header) + 1.5rem) 0 clamp(4rem, 8vw, 7rem); }
-  .produto__trilha { display: flex; gap: 0.6rem; font-size: var(--t-0); margin-bottom: 1.5rem; opacity: 0.8; }
-  .produto__grade { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 6rem); align-items: start; }
+  .produto__trilha { display: flex; gap: 0.6rem; font-size: var(--t-0); margin-bottom: 1.5rem; }
+  .produto__grade { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
 
+  /* PC: primeira foto grande, as outras em duas colunas */
   .galeria { position: relative; }
-  .galeria__trilho { display: grid; gap: 1rem; }
+  .galeria__trilho { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
   .galeria__foto { margin: 0; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 8px; background: color-mix(in srgb, var(--rose) 20%, var(--seda)); }
+  .galeria__foto:first-child { grid-column: 1 / -1; }
   .galeria__foto img { width: 100%; height: 100%; object-fit: cover; }
   .galeria__trilho:focus-visible { outline-offset: 6px; }
   .galeria__contador { display: none; }
 
-  .info__fixo { position: sticky; top: calc(var(--header) + 1rem); display: grid; gap: 1.6rem; }
-  .info__linha { font-size: var(--t-0); color: var(--rose-escuro); }
-  .info__nome { font-size: var(--t-4); font-style: italic; margin-top: -1rem; }
+  /* a coluna da direita acompanha a rolagem das fotos */
+  .info { position: sticky; top: calc(var(--header) + 1rem); display: grid; gap: 1.5rem; }
+  .info__linha { font-size: var(--t-0); color: var(--rose-escuro); margin-bottom: -0.9rem; }
+  .info__nome { font-size: var(--t-4); font-style: italic; }
   .info__precos { display: flex; gap: 2.5rem; margin: 0; }
-  .info__precos dt { font-size: var(--t-0); opacity: 0.7; }
+  .info__precos dt { font-size: var(--t-0); opacity: 0.75; }
   .info__precos dd { margin: 0; font-family: var(--serif); font-size: var(--t-3); line-height: 1.1; }
-  .info__precos dd.info__consulta { font-family: var(--sans); font-size: var(--t-1); }
-  .info__form { display: grid; gap: 1.4rem; }
+  .info__precos dd.info__consulta { font-family: var(--sans); font-size: var(--t-1); max-width: 34ch; }
+  .info__form { display: grid; gap: 1.3rem; }
   .opcoes { border: 0; margin: 0; padding: 0; }
-  .opcoes legend { font-size: var(--t-0); margin-bottom: 0.6rem; }
-  .opcoes legend span { opacity: 0.7; }
+  .opcoes legend { font-size: var(--t-0); margin-bottom: 0.6rem; padding: 0; }
+  .opcoes legend span { opacity: 0.75; }
+  .opcoes.pedindo legend { color: var(--rose-escuro); }
+  .opcoes.pedindo .opcao span { box-shadow: inset 0 0 0 1.5px var(--rose); }
   .opcoes__lista { display: flex; flex-wrap: wrap; gap: 0.45rem; }
   .opcao { position: relative; cursor: pointer; }
   .opcao input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
   .opcao span { display: block; padding: 0.5rem 0.95rem; border-radius: 999px; font-size: var(--t-0); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ameixa) 30%, transparent); transition: background 0.3s, color 0.3s, box-shadow 0.3s; }
+  .opcao--tam span { min-width: 3rem; text-align: center; }
   .opcao:hover span { box-shadow: inset 0 0 0 1px var(--ameixa); }
   .opcao input:checked + span { background: var(--ameixa); color: var(--seda); box-shadow: none; }
   .opcao input:focus-visible + span { outline: 2px solid var(--rose); outline-offset: 2px; }
@@ -154,12 +188,22 @@ const descricao = p.descricao
   .qtd input::-webkit-inner-spin-button, .qtd input::-webkit-outer-spin-button { -webkit-appearance: none; }
   .info__adicionar { flex: 1; min-width: 12rem; }
   .info__perguntar { justify-self: start; font-size: var(--t-0); }
-  .info__descricao { padding-top: 1.4rem; border-top: 1px solid color-mix(in srgb, var(--ameixa) 15%, transparent); max-width: 60ch; }
-  .info__descricao :global(p + p) { margin-top: 0.8rem; }
+
+  .detalhes { padding-top: 1.4rem; border-top: 1px solid color-mix(in srgb, var(--ameixa) 15%, transparent); display: grid; gap: 1rem; max-width: 60ch; }
+  .detalhes h2 { font-size: var(--t-2); font-style: italic; }
+  .detalhes dl { margin: 0; display: grid; gap: 0.45rem; }
+  .detalhes dl div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; font-size: var(--t-0); }
+  .detalhes dt { opacity: 0.75; }
+  .detalhes dd { margin: 0; }
+  .detalhes__texto :global(p + p) { margin-top: 0.8rem; }
+  .detalhes__nota { font-size: var(--t-0); }
 
   .parecidos { padding-bottom: clamp(5rem, 10vw, 8rem); }
   .parecidos h2 { font-size: var(--t-3); font-style: italic; margin-bottom: 2.5rem; }
   .parecidos__grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem clamp(1rem, 2vw, 2rem); }
+
+  /* barra fixa de compra: só no celular, quando o botão principal sai da tela */
+  .barra-compra { display: none; }
 
   @media (max-width: 860px) {
     .produto__grade { grid-template-columns: 1fr; }
@@ -168,8 +212,21 @@ const descricao = p.descricao
     .galeria__trilho::-webkit-scrollbar { display: none; }
     .galeria__foto { flex: 0 0 86%; scroll-snap-align: center; }
     .galeria__contador { display: block; position: absolute; right: calc(var(--margem) + 0.8rem); bottom: 0.8rem; background: var(--seda); color: var(--ameixa); font-size: 0.8rem; padding: 0.25rem 0.7rem; border-radius: 999px; }
-    .info__fixo { position: static; }
+    .info { position: static; }
     .parecidos__grade { grid-template-columns: repeat(2, 1fr); }
+
+    .barra-compra {
+      display: flex; align-items: center; gap: 0.8rem; justify-content: space-between;
+      position: fixed; left: 0.6rem; right: 0.6rem; bottom: max(0.6rem, env(safe-area-inset-bottom)); z-index: 80;
+      padding: 0.55rem 0.55rem 0.55rem 1.1rem; border-radius: 999px;
+      background: var(--ameixa); color: var(--seda); box-shadow: 0 16px 40px -14px rgb(59 15 30 / 0.7);
+      translate: 0 calc(100% + 2rem); transition: translate 0.5s var(--ease);
+    }
+    .barra-compra.visivel { translate: 0 0; }
+    .barra-compra__texto { min-width: 0; }
+    .barra-compra__nome { font-family: var(--serif); font-style: italic; font-size: 1.05rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .barra-compra__escolha { font-size: 0.8rem; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .barra-compra .botao { --b-fundo: var(--seda); --b-tinta: var(--ameixa); flex: none; padding: 0.85rem 1.2rem; font-size: 0.95rem; }
   }
 </style>
 
@@ -187,12 +244,17 @@ const descricao = p.descricao
     qtd.addEventListener('change', () => (qtd.value = String(limitar(Number(qtd.value)))));
 
     const corEscolhida = form.querySelector('[data-cor-escolhida]');
-    const mostrarCor = () => {
-      const c = form.querySelector<HTMLInputElement>('input[name="cor"]:checked');
-      if (corEscolhida && c) corEscolhida.textContent = `: ${c.value}`;
+    const escolha = document.querySelector('[data-barra-escolha]');
+    const mostrarEscolha = () => {
+      const c = form.querySelector<HTMLInputElement>('input[name="cor"]:checked')?.value;
+      const t = form.querySelector<HTMLInputElement>('input[name="tamanho"]:checked')?.value;
+      if (corEscolhida && c) corEscolhida.textContent = `: ${c}`;
+      const temTamanho = !!form.querySelector('input[name="tamanho"]');
+      if (escolha) escolha.textContent = temTamanho && !t ? 'Escolha o tamanho' : [c, t && `tamanho ${t}`, `${limitar(Number(qtd.value))} un.`].filter(Boolean).join(', ');
     };
-    form.addEventListener('change', mostrarCor);
-    mostrarCor();
+    form.addEventListener('change', mostrarEscolha);
+    form.addEventListener('click', () => requestAnimationFrame(mostrarEscolha));
+    mostrarEscolha();
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -206,9 +268,33 @@ const descricao = p.descricao
         tamanho: (d.get('tamanho') as string) || undefined,
         qtd: limitar(Number(d.get('qtd'))),
       });
-      const botao = form.querySelector<HTMLButtonElement>('.info__adicionar')!;
+      const botao = form.querySelector<HTMLButtonElement>('[data-adicionar]')!;
       if (!reduzido) gsap.fromTo(botao, { scale: 0.94 }, { scale: 1, duration: 0.8, ease: 'elastic.out(1, 0.4)' });
     });
+
+    // barra fixa no celular: aparece quando o botão "Colocar na sacola" sai da tela
+    const barra = document.querySelector<HTMLElement>('[data-barra-compra]');
+    const principal = form.querySelector('[data-adicionar]');
+    const rodape = document.querySelector('.rodape');
+    if (barra && principal) {
+      const estado = { principal: true, rodape: false };
+      const atualizar = () => {
+        const mostrar = !estado.principal && !estado.rodape;
+        barra.classList.toggle('visivel', mostrar);
+        barra.setAttribute('aria-hidden', String(!mostrar));
+        barra.querySelector('button')!.tabIndex = mostrar ? 0 : -1;
+      };
+      new IntersectionObserver(([e]) => { estado.principal = e.isIntersecting; atualizar(); }).observe(principal);
+      if (rodape) new IntersectionObserver(([e]) => { estado.rodape = e.isIntersecting; atualizar(); }).observe(rodape);
+      barra.querySelector('[data-barra-adicionar]')!.addEventListener('click', () => {
+        if (form.checkValidity()) return form.requestSubmit();
+        // falta escolher o tamanho: leva a cliente até as opções
+        const alvo = form.querySelector<HTMLElement>('[data-tamanhos]') ?? form;
+        alvo.scrollIntoView({ behavior: reduzido ? 'auto' : 'smooth', block: 'center' });
+        alvo.classList.add('pedindo');
+        setTimeout(() => alvo.classList.remove('pedindo'), 1600);
+      });
+    }
   }
 
   // contador da galeria no celular
