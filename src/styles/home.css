@@ -28,9 +28,9 @@
 
 /* ============ 2. Manifesto ============ */
 .manifesto { padding-block: clamp(7rem, 18vw, 14rem); }
-.manifesto__texto { font-family: var(--serif); font-size: var(--t-4); line-height: 1.12; max-width: 22ch; }
-.manifesto__texto .palavra { opacity: 0.16; }
-.manifesto__assinatura { margin-top: 2.5rem; font-size: var(--t-1); padding-left: 4rem; position: relative; }
+.manifesto__texto { font-family: var(--serif); font-weight: 500; font-size: var(--t-4); line-height: 1.12; max-width: 22ch; }
+.manifesto__texto .palavra { opacity: 0.34; }
+.manifesto__assinatura { margin-top: 2.5rem; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: var(--t-2); padding-left: 4rem; position: relative; }
 .manifesto__assinatura::before { content: ''; position: absolute; left: 0; top: 50%; width: 3rem; height: 1px; background: currentColor; }
 @media (min-width: 1100px) { .manifesto__texto { max-width: 26ch; } }
 

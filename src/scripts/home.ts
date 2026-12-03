@@ -32,7 +32,7 @@ if (!reduzido) {
 if (!reduzido) {
   gsap.to('[data-manifesto] .palavra', {
     opacity: 1, ease: 'none', stagger: 0.1,
-    scrollTrigger: { trigger: '[data-manifesto]', start: 'top 80%', end: 'bottom 45%', scrub: 0.6 },
+    scrollTrigger: { trigger: '[data-manifesto]', start: 'top 85%', end: 'center 55%', scrub: 0.6 },
   });
 } else {
   gsap.set('[data-manifesto] .palavra', { opacity: 1 });
