@@ -1,0 +1,150 @@
+---
+import { Picture, Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ProdutoCard from '../components/ProdutoCard.astro';
+import { produtos, destaques, porCategoria } from '../lib/produtos';
+import { site, categorias, url, linkWhatsApp, type Categoria } from '../lib/site';
+import fundadora from '../assets/marca/fundadora.jpg';
+import '../styles/home.css';
+
+const anel = [...destaques(), ...produtos.filter((p) => !destaques().includes(p))].slice(0, 12);
+const novidades = produtos.filter((p) => !anel.includes(p)).slice(0, 8);
+const colecoes = (Object.keys(categorias) as Categoria[]).map((c) => {
+  const itens = porCategoria(c);
+  const capa = itens.find((p) => p.destaque) ?? itens[0];
+  return { chave: c, ...categorias[c], qtd: itens.length, capa };
+}).filter((c) => c.capa);
+
+const manifesto =
+  'Elegância para mulheres de valor. Cada peça é escolhida pela Isabel, que vende roupa há 27 anos, para você vestir com fé, conforto e beleza ou revender com preço justo.';
+const palavras = manifesto.split(' ');
+const zapOi = linkWhatsApp('Olá! Vim pelo site da Isabella Atacadista e gostaria de mais informações.');
+---
+
+<Base tema="ameixa">
+  <!-- 1. Seda -->
+  <section class="heroi" data-tema-secao="ameixa" data-heroi>
+    <canvas class="heroi__seda" data-seda aria-hidden="true"></canvas>
+    <div class="heroi__conteudo">
+      <p class="heroi__sobre" data-heroi-sobe>
+        Vestidos, conjuntos e blusinhas escolhidos peça por peça em Juranda, Paraná, para quem veste e para quem revende.
+      </p>
+      <h1 class="heroi__titulo" aria-label="Isabella, moda evangélica no atacado e no varejo">
+        <span class="heroi__nome" aria-hidden="true">{'Isabella'.split('').map((l) => <span class="letra"><span>{l}</span></span>)}</span>
+        <span class="heroi__linha" aria-hidden="true" data-heroi-sobe>moda evangélica no atacado e no varejo</span>
+      </h1>
+      <div class="heroi__acoes" data-heroi-sobe>
+        <a class="botao botao--claro" href={url('catalogo')} data-magnetico>Ver a coleção</a>
+        <a class="botao botao--contorno" href={zapOi} target="_blank" rel="noopener">Falar no WhatsApp</a>
+      </div>
+    </div>
+    <p class="heroi__dica" aria-hidden="true"><span></span>Role para descer</p>
+  </section>
+
+  <!-- 2. Manifesto -->
+  <section class="manifesto conteiner" data-tema-secao="blush">
+    <p class="manifesto__texto" data-manifesto>
+      {palavras.map((p) => <span class="palavra">{p} </span>)}
+    </p>
+    <p class="manifesto__assinatura">{site.fundadora}, fundadora</p>
+  </section>
+
+  <!-- 3. Anel 3D de destaques -->
+  <section class="anel" data-tema-secao="ameixa" data-anel aria-labelledby="anel-titulo">
+    <div class="anel__palco">
+      <div class="anel__centro">
+        <h2 id="anel-titulo">Destaques<br /><span class="italico">da coleção</span></h2>
+        <a class="link-sublinhado" href={url('catalogo')}>Ver todas as {produtos.length} peças</a>
+      </div>
+      <div class="anel__roda" data-roda style={`--n:${anel.length}`}>
+        {anel.map((p, i) => (
+          <a class="anel__item" href={url(`produto/${p.slug}`)} style={`--i:${i}`} data-cursor="Ver peça">
+            <Image src={p.fotos[0]} alt={p.nome} format="webp" widths={[280, 440]} sizes="(max-width: 700px) 38vw, 18vw" loading="lazy" />
+            <span>{p.nome}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Coleções em rolagem horizontal -->
+  <section class="colecoes" data-tema-secao="seda" data-colecoes aria-label="Coleções">
+    <div class="colecoes__trilho" data-trilho>
+      <div class="colecoes__intro">
+        <h2>Três coleções,<br /><span class="italico">um só cuidado</span></h2>
+        <p>Do culto à festa, do dia a dia ao encontro de família.</p>
+      </div>
+      {colecoes.map((c) => (
+        <a class="colecao" href={url(`catalogo?c=${c.chave}`)} data-cursor={`Ver ${c.nome.toLowerCase()}`}>
+          <div class="colecao__foto">
+            <Picture src={c.capa!.fotos[0]} alt="" formats={['avif', 'webp']} widths={[480, 800, 1100]} sizes="(max-width: 760px) 90vw, 40vw" loading="lazy" data-paralaxe />
+          </div>
+          <div class="colecao__texto">
+            <h3>{c.nome}</h3>
+            <p>{c.frase}</p>
+            <p class="colecao__qtd">{c.qtd} {c.qtd === 1 ? 'modelo' : 'modelos'}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 5. Faixa -->
+  <div class="faixa" aria-hidden="true" data-faixa>
+    <div class="faixa__trilho">
+      {[0, 1].map(() => (
+        <p>Atacado e varejo <i>✦</i> Moda evangélica <i>✦</i> Juranda, Paraná <i>✦</i> Desde {site.desde} <i>✦</i> Enviamos para todo o Brasil <i>✦</i>&nbsp;</p>
+      ))}
+    </div>
+  </div>
+
+  <!-- 6. Novidades -->
+  <section class="novidades conteiner" data-tema-secao="blush" aria-labelledby="novidades-titulo">
+    <header class="novidades__topo">
+      <h2 id="novidades-titulo">Na arara agora</h2>
+      <a class="botao botao--contorno" href={url('catalogo')}>Ver a coleção completa</a>
+    </header>
+    <div class="novidades__grade">
+      {novidades.map((p) => <div class="novidades__item"><ProdutoCard produto={p} /></div>)}
+    </div>
+  </section>
+
+  <!-- 7. Fundadora -->
+  <section class="fundadora" data-tema-secao="seda" data-fundadora aria-labelledby="fundadora-titulo">
+    <div class="conteiner fundadora__grade">
+      <div class="fundadora__foto" data-fundadora-foto>
+        <Picture src={fundadora} alt={`${site.fundadora}, fundadora da Isabella Atacadista`} formats={['avif', 'webp']} widths={[480, 800, 1100]} sizes="(max-width: 860px) 90vw, 45vw" loading="lazy" />
+      </div>
+      <div class="fundadora__texto">
+        <h2 id="fundadora-titulo">{site.anosDeVendas} anos vendendo<br /><span class="italico">com o mesmo cuidado</span></h2>
+        <p>
+          A {site.fundadora} começou a Isabella em {site.desde}, entregando peças de cidade em cidade para quem queria revender ou comprar direto.
+          Hoje a loja é referência em vestidos no atacado e no varejo, sem perder o atendimento de quem conhece cada cliente pelo nome.
+        </p>
+        <a class="link-sublinhado" href={url('sobre')}>Conheça a nossa história</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Como comprar -->
+  <section class="passos conteiner" data-tema-secao="blush" aria-labelledby="passos-titulo">
+    <h2 id="passos-titulo">Como comprar</h2>
+    <ol class="passos__lista">
+      <li><h3>Escolha as peças</h3><p>Navegue pela coleção e abra cada modelo para ver todas as fotos e cores.</p></li>
+      <li><h3>Monte a sacola</h3><p>Escolha cor, tamanho e quantidade. Varejo ou atacado, você decide no final.</p></li>
+      <li><h3>Envie pelo WhatsApp</h3><p>A sacola vira uma mensagem pronta. A Isabel responde com valores, frete e formas de pagamento.</p></li>
+    </ol>
+  </section>
+
+  <!-- 9. Chamada final -->
+  <section class="final" data-tema-secao="ameixa">
+    <h2 class="final__titulo">Vamos montar<br /><span class="italico">o seu pedido?</span></h2>
+    <a class="final__botao" href={zapOi} target="_blank" rel="noopener" data-magnetico="0.5" data-cursor="Abrir conversa">
+      Chamar no WhatsApp
+    </a>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/home';
+</script>

@@ -1,0 +1,128 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { site, linkWhatsApp, url } from '../lib/site';
+import fundadora from '../assets/marca/fundadora.jpg';
+import logo from '../assets/marca/logo.png';
+
+const anos = new Date().getFullYear() - site.desde;
+---
+
+<Base titulo="Nossa história" descricao={`A Isabella Atacadista nasceu em ${site.desde} do sonho de ${site.fundadora}. Moda evangélica no atacado e no varejo em Juranda, PR.`} tema="blush">
+  <section class="sobre-topo conteiner">
+    <h1 data-sobe>Nascida de um sonho,<br /><span class="italico">feita de parceria</span></h1>
+    <div class="sobre-topo__logo" data-logo>
+      <Picture src={logo} alt="Logo da Isabella Atacadista" formats={['avif', 'webp']} widths={[240, 480]} sizes="240px" />
+    </div>
+  </section>
+
+  <section class="historia conteiner">
+    <div class="historia__texto">
+      <p class="historia__abre">
+        A Isabella Atacadista começou em {site.desde}, com entregas de cidade em cidade pela região, levando peças de qualidade para quem queria revender ou comprar direto.
+      </p>
+      <p>
+        O que começou com muita dedicação virou referência em vestidos no atacado e no varejo, com preço justo e um atendimento que coloca as pessoas em primeiro lugar.
+      </p>
+      <p>
+        Nosso compromisso é estar ao lado de quem empreende, ajudando a construir lojas, vitrines e sonhos. Entregamos roupas, e também confiança, parceria e compromisso.
+      </p>
+    </div>
+    <dl class="historia__numeros">
+      <div><dt>anos de loja</dt><dd>{anos}+</dd></div>
+      <div><dt>anos de experiência em vendas</dt><dd>{site.anosDeVendas}</dd></div>
+    </dl>
+  </section>
+
+  <section class="pessoa" data-tema-secao="ameixa">
+    <div class="conteiner pessoa__grade">
+      <div class="pessoa__foto" data-mascara>
+        <Picture src={fundadora} alt={`${site.fundadora}, fundadora e proprietária`} formats={['avif', 'webp']} widths={[480, 800, 1100]} sizes="(max-width: 860px) 90vw, 42vw" loading="lazy" />
+      </div>
+      <div class="pessoa__texto">
+        <h2>{site.fundadora}</h2>
+        <p class="pessoa__papel">Fundadora e proprietária</p>
+        <p>
+          São mais de {site.anosDeVendas} anos na área de vendas. A Isabel sempre acreditou que empreender é uma forma de transformar vidas e, desde os primeiros passos, se dedicou a oferecer produtos de qualidade e um atendimento de confiança, pensando em quem revende e em quem compra.
+        </p>
+        <p>
+          Hoje ela segue à frente da loja com os mesmos princípios: honestidade, comprometimento e cuidado com cada cliente.
+        </p>
+        <blockquote>Seguimos firmes, levando moda, qualidade e parceria para quem quer vestir e empreender.</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="visite conteiner" aria-labelledby="visite-titulo">
+    <div class="visite__texto">
+      <h2 id="visite-titulo">Visite a loja</h2>
+      <p>{site.endereco}<br />CEP {site.cep}</p>
+      <div class="visite__acoes">
+        <a class="botao" href={linkWhatsApp('Olá! Gostaria de combinar uma visita à loja.')} target="_blank" rel="noopener" data-magnetico>Combinar uma visita</a>
+        <a class="botao botao--contorno" href={site.mapa} target="_blank" rel="noopener">Abrir no mapa</a>
+      </div>
+      <p class="visite__insta">Novidades toda semana no Instagram <a class="link-sublinhado" href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noopener">@{site.instagram}</a></p>
+    </div>
+    <div class="visite__mapa">
+      <button type="button" class="visite__carregar" data-mapa={site.mapaEmbed}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="9.5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+        <span>Mostrar o mapa aqui</span>
+      </button>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sobre-topo { padding: calc(var(--header) + clamp(3rem, 9vw, 7rem)) 0 clamp(3rem, 7vw, 5rem); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2rem; }
+  .sobre-topo h1 { font-size: var(--t-5); line-height: 0.92; }
+  .sobre-topo__logo { width: clamp(120px, 16vw, 240px); }
+  .historia { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); padding-bottom: clamp(5rem, 10vw, 8rem); }
+  .historia__texto { display: grid; gap: 1.2rem; font-family: var(--serif); font-size: var(--t-2); line-height: 1.5; max-width: 38ch; }
+  .historia__abre::first-letter { float: left; font-size: 4.4em; line-height: 0.8; padding: 0.06em 0.12em 0 0; font-style: italic; color: var(--rose-escuro); }
+  .historia__numeros { margin: 0; display: grid; gap: 2rem; align-content: start; }
+  .historia__numeros div { display: flex; flex-direction: column-reverse; border-top: 1px solid color-mix(in srgb, var(--ameixa) 25%, transparent); padding-top: 1rem; }
+  .historia__numeros dd { margin: 0; font-family: var(--serif); font-style: italic; font-size: var(--t-5); line-height: 0.9; color: var(--rose-escuro); }
+  .historia__numeros dt { font-size: var(--t-0); margin-top: 0.4rem; }
+
+  .pessoa { padding-block: clamp(5rem, 10vw, 9rem); }
+  .pessoa__grade { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 7rem); align-items: center; }
+  .pessoa__foto { border-radius: 999px 999px 8px 8px; overflow: hidden; aspect-ratio: 4 / 5; }
+  .pessoa__foto img { width: 100%; height: 100%; object-fit: cover; }
+  .pessoa__texto { display: grid; gap: 1.2rem; max-width: 34rem; }
+  .pessoa__texto h2 { font-size: var(--t-4); font-style: italic; }
+  .pessoa__papel { color: var(--rose); margin-top: -0.6rem; }
+  .pessoa blockquote { margin: 1rem 0 0; font-family: var(--serif); font-style: italic; font-size: var(--t-2); line-height: 1.35; padding-left: 1.4rem; border-left: 1px solid var(--rose); }
+
+  .visite { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: clamp(2rem, 5vw, 5rem); padding-block: clamp(5rem, 10vw, 8rem); align-items: center; }
+  .visite__texto { display: grid; gap: 1.4rem; justify-items: start; }
+  .visite h2 { font-size: var(--t-4); font-style: italic; }
+  .visite__acoes { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+  .visite__insta { font-size: var(--t-0); }
+  .visite__mapa { aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: var(--seda); }
+  .visite__carregar { width: 100%; height: 100%; display: grid; place-content: center; justify-items: center; gap: 0.8rem; font-size: var(--t-1);
+    background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--rose) 30%, var(--seda)), var(--seda) 70%); transition: background 0.4s; }
+  .visite__carregar svg { width: 3rem; color: var(--rose-escuro); transition: transform 0.6s var(--ease); }
+  .visite__carregar:hover svg { transform: translateY(-6px); }
+  .visite__mapa :global(iframe) { width: 100%; height: 100%; border: 0; filter: sepia(0.25) saturate(0.85); }
+
+  @media (max-width: 860px) {
+    .sobre-topo, .historia, .pessoa__grade, .visite { grid-template-columns: 1fr; }
+    .sobre-topo__logo { order: -1; }
+  }
+</style>
+
+<script>
+  import { gsap, reduzido } from '../scripts/motion';
+  // o mapa do Google pesa ~2 MB: só carrega quando a pessoa pede
+  document.querySelector<HTMLButtonElement>('[data-mapa]')?.addEventListener('click', (e) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    const f = document.createElement('iframe');
+    Object.assign(f, { src: b.dataset.mapa!, title: 'Mapa com a localização da loja', allowFullscreen: true });
+    f.referrerPolicy = 'no-referrer-when-downgrade';
+    b.replaceWith(f);
+  });
+  if (!reduzido) {
+    gsap.from('[data-sobe]', { yPercent: 30, opacity: 0, duration: 1.5, ease: 'expo.out', delay: 0.1 });
+    gsap.from('[data-logo]', { rotate: -12, scale: 0.8, opacity: 0, duration: 1.8, ease: 'expo.out', delay: 0.3 });
+  }
+</script>

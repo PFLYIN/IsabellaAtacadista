@@ -1,0 +1,140 @@
+---
+import Base from '../layouts/Base.astro';
+import ProdutoCard from '../components/ProdutoCard.astro';
+import { produtos, porCategoria } from '../lib/produtos';
+import { categorias, type Categoria } from '../lib/site';
+
+const filtros = [
+  { valor: 'todos', nome: 'Tudo', qtd: produtos.length },
+  ...(Object.keys(categorias) as Categoria[]).map((c) => ({ valor: c, nome: categorias[c].nome, qtd: porCategoria(c).length })),
+];
+---
+
+<Base titulo="Coleção" descricao="Todos os vestidos, conjuntos e blusinhas evangélicas da Isabella Atacadista, no atacado e no varejo." tema="seda">
+  <section class="catalogo conteiner">
+    <header class="catalogo__topo">
+      <h1 class="catalogo__titulo" data-titulo-catalogo>A coleção</h1>
+      <p class="catalogo__intro">
+        Abra cada peça para ver as fotos, escolher cor e tamanho e colocar na sacola. No final você envia tudo pelo WhatsApp.
+      </p>
+    </header>
+
+    <div class="catalogo__barra" role="search">
+      <div class="catalogo__filtros" role="group" aria-label="Filtrar por categoria">
+        {filtros.map((f, i) => (
+          <button type="button" class="filtro" data-filtro={f.valor} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {f.nome} <sup>{f.qtd}</sup>
+          </button>
+        ))}
+      </div>
+      <label class="catalogo__busca">
+        <span class="sr-only">Buscar peça pelo nome</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.5" /></svg>
+        <input type="search" placeholder="Buscar pelo nome" data-busca autocomplete="off" />
+      </label>
+    </div>
+
+    <p class="catalogo__contagem" aria-live="polite" data-contagem>{produtos.length} peças</p>
+
+    <div class="catalogo__grade" data-grade>
+      {produtos.map((p, i) => <div class="catalogo__item" data-item data-categoria={p.categoria} data-nome={p.nome.toLowerCase()} data-cores={p.cores.join(' ').toLowerCase()}><ProdutoCard produto={p} transicao prioridade={i < 4} /></div>)}
+    </div>
+
+    <div class="catalogo__vazio" data-vazio hidden>
+      <p>Nenhuma peça com esse nome.</p>
+      <button type="button" class="botao botao--contorno" data-limpar>Mostrar todas as peças</button>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .catalogo { padding: calc(var(--header) + clamp(3rem, 8vw, 6rem)) 0 clamp(5rem, 10vw, 8rem); }
+  .catalogo__topo { display: grid; grid-template-columns: 1fr minmax(16rem, 26rem); gap: 1.5rem 3rem; align-items: end; }
+  .catalogo__titulo { font-size: var(--t-5); font-style: italic; line-height: 0.85; }
+  .catalogo__intro { padding-bottom: 0.8rem; }
+  .catalogo__barra {
+    position: sticky; top: 0.75rem; z-index: 50; margin-top: clamp(2.5rem, 6vw, 4.5rem);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: center;
+    padding: 0.5rem; border-radius: 999px;
+    background: color-mix(in srgb, var(--seda) 85%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 40px -20px rgb(59 15 30 / 0.35);
+  }
+  .catalogo__filtros { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .filtro { padding: 0.6rem 1.1rem; border-radius: 999px; font-size: var(--t-0); transition: background 0.35s var(--ease), color 0.35s; }
+  .filtro sup { font-size: 0.68em; opacity: 0.65; }
+  .filtro:hover { background: color-mix(in srgb, var(--rose) 18%, transparent); }
+  .filtro[aria-pressed='true'] { background: var(--ameixa); color: var(--seda); }
+  .catalogo__busca { display: flex; align-items: center; gap: 0.5rem; padding: 0 1rem; border-radius: 999px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ameixa) 25%, transparent); }
+  .catalogo__busca svg { width: 1.1rem; flex: none; }
+  .catalogo__busca input { font: inherit; font-size: var(--t-0); border: 0; background: none; color: inherit; padding: 0.6rem 0; width: 12rem; }
+  .catalogo__busca input:focus { outline: none; }
+  .catalogo__busca:focus-within { box-shadow: inset 0 0 0 1.5px var(--rose); }
+  .catalogo__contagem { margin: 2rem 0 1.5rem; font-size: var(--t-0); opacity: 0.7; }
+  .catalogo__grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3rem clamp(1rem, 2vw, 2rem); }
+  .catalogo__item[hidden] { display: none; }
+  .catalogo__vazio { display: grid; justify-items: center; gap: 1.2rem; padding: 4rem 0; text-align: center; }
+  .catalogo__vazio p { font-family: var(--serif); font-style: italic; font-size: var(--t-3); }
+  @media (max-width: 1100px) { .catalogo__grade { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 760px) {
+    .catalogo__topo { grid-template-columns: 1fr; }
+    .catalogo__grade { grid-template-columns: repeat(2, 1fr); gap: 2rem 0.8rem; }
+    .catalogo__barra { border-radius: 1.4rem; }
+    .catalogo__busca { flex: 1; }
+    .catalogo__busca input { width: 100%; }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, reduzido } from '../scripts/motion';
+  import { Flip } from 'gsap/Flip';
+  gsap.registerPlugin(Flip);
+
+  const itens = [...document.querySelectorAll<HTMLElement>('[data-item]')];
+  const botoes = [...document.querySelectorAll<HTMLButtonElement>('[data-filtro]')];
+  const busca = document.querySelector<HTMLInputElement>('[data-busca]')!;
+  const contagem = document.querySelector<HTMLElement>('[data-contagem]')!;
+  const vazio = document.querySelector<HTMLElement>('[data-vazio]')!;
+  const tirarAcento = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+  let categoria = new URLSearchParams(location.search).get('c') ?? 'todos';
+  if (!botoes.some((b) => b.dataset.filtro === categoria)) categoria = 'todos';
+
+  function aplicar(animar = true) {
+    const termo = tirarAcento(busca.value.trim());
+    const estado = animar && !reduzido ? Flip.getState(itens) : null;
+    let n = 0;
+    for (const el of itens) {
+      const ok = (categoria === 'todos' || el.dataset.categoria === categoria) &&
+        (!termo || tirarAcento(`${el.dataset.nome} ${el.dataset.cores}`).includes(termo));
+      el.hidden = !ok;
+      if (ok) n++;
+    }
+    botoes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtro === categoria)));
+    contagem.textContent = n === 1 ? '1 peça' : `${n} peças`;
+    vazio.hidden = n > 0;
+    if (estado) {
+      Flip.from(estado, {
+        duration: 0.7, ease: 'expo.inOut', scale: true, absolute: true, stagger: 0.015,
+        onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'expo.out' }),
+        onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.9, duration: 0.4 }),
+        onComplete: () => ScrollTrigger.refresh(),
+      });
+    }
+  }
+
+  botoes.forEach((b) => b.addEventListener('click', () => {
+    categoria = b.dataset.filtro!;
+    const u = new URL(location.href);
+    categoria === 'todos' ? u.searchParams.delete('c') : u.searchParams.set('c', categoria);
+    history.replaceState(null, '', u);
+    aplicar();
+  }));
+  let t: number | undefined;
+  busca.addEventListener('input', () => { clearTimeout(t); t = window.setTimeout(() => aplicar(), 180); });
+  document.querySelector('[data-limpar]')?.addEventListener('click', () => { busca.value = ''; categoria = 'todos'; aplicar(); });
+  aplicar(false);
+
+  if (!reduzido) {
+    gsap.from('[data-titulo-catalogo]', { yPercent: 40, opacity: 0, duration: 1.4, ease: 'expo.out' });
+  }
+</script>

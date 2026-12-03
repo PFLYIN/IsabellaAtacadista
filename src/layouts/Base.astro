@@ -1,0 +1,119 @@
+---
+import '../styles/global.css';
+import '../styles/layout.css';
+import { site, url, categorias } from '../lib/site';
+import Sacola from '../components/Sacola.astro';
+
+interface Props {
+  titulo?: string;
+  descricao?: string;
+  tema?: 'blush' | 'ameixa' | 'seda';
+  imagemSocial?: string;
+}
+const { titulo, descricao = site.descricao, tema = 'blush', imagemSocial } = Astro.props;
+const tituloFinal = titulo ? `${titulo} | ${site.nome}` : `${site.nome} · ${site.slogan}`;
+const canonico = new URL(Astro.url.pathname, Astro.site);
+const atual = Astro.url.pathname.replace(/\/$/, '');
+const ativo = (c: string) => (atual === url(c).replace(/\/$/, '') ? 'page' : undefined);
+---
+
+<!doctype html>
+<html lang="pt-BR" data-whatsapp={site.whatsapp}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloFinal}</title>
+    <meta name="description" content={descricao} />
+    <link rel="canonical" href={canonico} />
+    <link rel="icon" type="image/png" href={url('favicon.png')} />
+    <meta name="theme-color" content="#3b0f1e" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={site.nome} />
+    <meta property="og:title" content={tituloFinal} />
+    <meta property="og:description" content={descricao} />
+    {imagemSocial && <meta property="og:image" content={new URL(imagemSocial, Astro.site)} />}
+    <script is:inline>
+      // cortina de entrada só na primeira visita da sessão
+      try {
+        if (sessionStorage.getItem('isa-visto') || matchMedia('(prefers-reduced-motion: reduce)').matches)
+          document.documentElement.classList.add('sem-cortina');
+      } catch (e) { document.documentElement.classList.add('sem-cortina'); }
+    </script>
+  </head>
+  <body data-tema={tema === 'blush' ? undefined : tema} data-tema-inicial={tema}>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+    <div class="cortina" aria-hidden="true">
+      <p class="cortina__nome"><span>Isabella</span></p>
+    </div>
+
+    <header class="topo" data-topo>
+      <a class="topo__marca" href={url('/')} aria-label={`${site.nome}, página inicial`}>
+        <svg class="coroa" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 22h36M4 20 2 6l9 7 9-11 9 11 9-7-2 14Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span>Isabella</span>
+      </a>
+      <nav class="topo__nav" aria-label="Principal">
+        <a href={url('catalogo')} aria-current={ativo('catalogo')}>Coleção</a>
+        {Object.entries(categorias).map(([k, c]) => (
+          <a class="so-largo" href={url(`catalogo?c=${k}`)}>{c.nome}</a>
+        ))}
+        <a href={url('sobre')} aria-current={ativo('sobre')}>Nossa história</a>
+      </nav>
+      <div class="topo__acoes">
+        <button class="topo__sacola" data-abrir-sacola aria-haspopup="dialog">
+          Sacola <span class="contador" data-contador>0</span>
+        </button>
+        <button class="topo__menu" data-menu aria-expanded="false" aria-controls="menu-movel">
+          <span class="sr-only">Abrir menu</span><i></i><i></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="menu-movel" id="menu-movel" hidden>
+      <nav aria-label="Menu">
+        <a href={url('/')}>Início</a>
+        <a href={url('catalogo')}>Coleção completa</a>
+        {Object.entries(categorias).map(([k, c]) => <a href={url(`catalogo?c=${k}`)}>{c.nome}</a>)}
+        <a href={url('sobre')}>Nossa história</a>
+      </nav>
+      <p><a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener">WhatsApp {site.whatsappExibicao}</a></p>
+    </div>
+
+    <main id="conteudo">
+      <slot />
+    </main>
+
+    <footer class="rodape" data-tema-secao="ameixa">
+      <div class="conteiner rodape__grade">
+        <div class="rodape__marca">
+          <p class="rodape__nome">Isabella</p>
+          <p>Moda evangélica no atacado e no varejo, desde {site.desde}.</p>
+        </div>
+        <div>
+          <h2 class="rodape__titulo">Visite a loja</h2>
+          <p><a class="link-sublinhado" href={site.mapa} target="_blank" rel="noopener">{site.endereco}<br />CEP {site.cep}</a></p>
+        </div>
+        <div>
+          <h2 class="rodape__titulo">Fale com a gente</h2>
+          <p><a class="link-sublinhado" href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener">WhatsApp {site.whatsappExibicao}</a></p>
+          <p><a class="link-sublinhado" href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noopener">Instagram @{site.instagram}</a></p>
+        </div>
+        <div>
+          <h2 class="rodape__titulo">Navegue</h2>
+          <p><a class="link-sublinhado" href={url('catalogo')}>Coleção</a></p>
+          <p><a class="link-sublinhado" href={url('sobre')}>Nossa história</a></p>
+        </div>
+      </div>
+      <p class="conteiner rodape__fim">© {new Date().getFullYear()} {site.nome}. Juranda, Paraná.</p>
+    </footer>
+
+    <Sacola />
+
+    <div class="cursor" aria-hidden="true"><div class="cursor__ponto"><span></span></div></div>
+
+    <script>
+      import '../scripts/base';
+    </script>
+  </body>
+</html>

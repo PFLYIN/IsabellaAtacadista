@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/site';
+---
+
+<Base titulo="Página não encontrada" tema="ameixa">
+  <section class="erro">
+    <h1>Essa peça saiu<br /><span class="italico">da arara</span></h1>
+    <p>O endereço pode ter mudado ou o produto não está mais disponível.</p>
+    <a class="botao botao--claro" href={url('catalogo')} data-magnetico>Ver a coleção</a>
+  </section>
+</Base>
+
+<style>
+  .erro { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 1.6rem; text-align: center; padding: var(--header) var(--margem); color: var(--seda); }
+  .erro h1 { font-size: var(--t-5); line-height: 0.92; }
+</style>

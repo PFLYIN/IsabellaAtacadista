@@ -1,0 +1,40 @@
+---
+import { Picture, Image } from 'astro:assets';
+import type { Produto } from '../lib/produtos';
+import { formatarPreco } from '../lib/produtos';
+import { url } from '../lib/site';
+
+interface Props {
+  produto: Produto;
+  transicao?: boolean;
+  prioridade?: boolean;
+  sizes?: string;
+}
+const { produto: p, transicao = false, prioridade = false, sizes = '(max-width: 700px) 50vw, (max-width: 1100px) 33vw, 25vw' } = Astro.props;
+const preco = formatarPreco(p.precoVarejo);
+---
+
+<a class="card" href={url(`produto/${p.slug}`)} data-cursor="Ver peça" data-categoria={p.categoria} data-nome={p.nome.toLowerCase()}>
+  <div class="card__foto" style={transicao ? `view-transition-name: foto-${p.slug}` : undefined}>
+    {p.esgotado && <span class="card__selo">Esgotado</span>}
+    <Picture
+      src={p.fotos[0]}
+      alt={p.nome}
+      formats={['avif', 'webp']}
+      widths={[360, 560, 800]}
+      sizes={sizes}
+      loading={prioridade ? 'eager' : 'lazy'}
+      fetchpriority={prioridade ? 'high' : 'auto'}
+    />
+    {p.fotos[1] && (
+      <Image src={p.fotos[1]} alt="" format="webp" widths={[360, 560]} sizes={sizes} loading="lazy" aria-hidden="true" />
+    )}
+  </div>
+  <div class="card__info">
+    <div>
+      <h3 class="card__nome">{p.nome}</h3>
+      <p class="card__linha">{p.linha}{p.cores.length > 1 && `, ${p.cores.length} cores`}</p>
+    </div>
+    <p class="card__preco">{preco ?? 'Consulte'}</p>
+  </div>
+</a>

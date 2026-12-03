@@ -1,0 +1,224 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import ProdutoCard from '../../components/ProdutoCard.astro';
+import { produtos, formatarPreco, type Produto } from '../../lib/produtos';
+import { categorias, url, linkWhatsApp } from '../../lib/site';
+
+export function getStaticPaths() {
+  return produtos.map((p) => ({ params: { slug: p.slug }, props: { produto: p } }));
+}
+
+const { produto: p } = Astro.props as { produto: Produto };
+const varejo = formatarPreco(p.precoVarejo);
+const atacado = formatarPreco(p.precoAtacado);
+const miniatura = await getImage({ src: p.fotos[0], width: 160, format: 'webp' });
+const social = await getImage({ src: p.fotos[0], width: 1200, format: 'jpg' });
+const parecidos = produtos.filter((x) => x.categoria === p.categoria && x.slug !== p.slug).slice(0, 4);
+const pergunta = linkWhatsApp(`Olá! Vi o ${p.nome} no site da Isabella Atacadista. Pode me passar valores, cores e tamanhos disponíveis?`);
+const descricao = p.descricao
+  ? p.descricao.replace(/\s+/g, ' ').slice(0, 155)
+  : `${p.nome} da linha ${p.linha}, no atacado e no varejo. ${p.cores.length ? `Cores: ${p.cores.join(', ')}.` : ''}`;
+---
+
+<Base titulo={p.nome} descricao={descricao} tema="seda" imagemSocial={social.src}>
+  <article class="produto conteiner">
+    <nav class="produto__trilha" aria-label="Você está em">
+      <a class="link-sublinhado" href={url('catalogo')}>Coleção</a>
+      <span aria-hidden="true">/</span>
+      <a class="link-sublinhado" href={url(`catalogo?c=${p.categoria}`)}>{categorias[p.categoria].nome}</a>
+    </nav>
+
+    <div class="produto__grade">
+      <div class="galeria" data-galeria>
+        <div class="galeria__trilho" data-galeria-trilho tabindex="0" aria-label={`Fotos do ${p.nome}`}>
+          {p.fotos.map((f, i) => (
+            <figure class="galeria__foto" style={i === 0 ? `view-transition-name: foto-${p.slug}` : undefined}>
+              <Picture
+                src={f}
+                alt={i === 0 ? p.nome : `${p.nome}, foto ${i + 1}`}
+                formats={i < 2 ? ['avif', 'webp'] : ['webp']}
+                widths={[480, 800, 1200]}
+                sizes="(max-width: 860px) 88vw, 50vw"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : 'auto'}
+              />
+            </figure>
+          ))}
+        </div>
+        {p.fotos.length > 1 && <p class="galeria__contador" aria-hidden="true"><span data-galeria-atual>1</span> / {p.fotos.length}</p>}
+      </div>
+
+      <div class="info">
+        <div class="info__fixo">
+          <p class="info__linha">{p.linha}</p>
+          <h1 class="info__nome">{p.nome}</h1>
+
+          <dl class="info__precos">
+            {varejo || atacado ? (
+              <>
+                {varejo && <div><dt>Varejo</dt><dd>{varejo}</dd></div>}
+                {atacado && <div><dt>Atacado</dt><dd>{atacado}</dd></div>}
+              </>
+            ) : (
+              <div><dt class="sr-only">Preço</dt><dd class="info__consulta">Preço sob consulta pelo WhatsApp</dd></div>
+            )}
+          </dl>
+
+          <form class="info__form" data-produto-form
+            data-slug={p.slug} data-nome={p.nome} data-foto={miniatura.src} data-link={url(`produto/${p.slug}`)}>
+            {p.cores.length > 0 && (
+              <fieldset class="opcoes">
+                <legend>Cor<span data-cor-escolhida></span></legend>
+                <div class="opcoes__lista">
+                  {p.cores.map((c, i) => (
+                    <label class="opcao"><input type="radio" name="cor" value={c} checked={i === 0} /><span>{c}</span></label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+            {p.tamanhos.length > 0 && (
+              <fieldset class="opcoes">
+                <legend>Tamanho</legend>
+                <div class="opcoes__lista">
+                  {p.tamanhos.map((t, i) => (
+                    <label class="opcao"><input type="radio" name="tamanho" value={t} checked={i === 0} /><span>{t}</span></label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+            <div class="info__compra">
+              <div class="qtd" role="group" aria-label="Quantidade">
+                <button type="button" data-qtd="-1" aria-label="Diminuir quantidade">−</button>
+                <input type="number" name="qtd" value="1" min="1" max="999" inputmode="numeric" aria-label="Quantidade" />
+                <button type="button" data-qtd="1" aria-label="Aumentar quantidade">+</button>
+              </div>
+              <button type="submit" class="botao info__adicionar" disabled={p.esgotado}>
+                {p.esgotado ? 'Esgotado' : 'Colocar na sacola'}
+              </button>
+            </div>
+          </form>
+
+          <a class="info__perguntar link-sublinhado" href={pergunta} target="_blank" rel="noopener">Tirar dúvidas sobre esta peça no WhatsApp</a>
+
+          {p.descricao && <div class="info__descricao"><p.Descricao /></div>}
+        </div>
+      </div>
+    </div>
+  </article>
+
+  {parecidos.length > 0 && (
+    <section class="parecidos conteiner" aria-labelledby="parecidos-titulo">
+      <h2 id="parecidos-titulo">Também da coleção de {categorias[p.categoria].nome.toLowerCase()}</h2>
+      <div class="parecidos__grade">
+        {parecidos.map((x) => <ProdutoCard produto={x} />)}
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .produto { padding: calc(var(--header) + 1.5rem) 0 clamp(4rem, 8vw, 7rem); }
+  .produto__trilha { display: flex; gap: 0.6rem; font-size: var(--t-0); margin-bottom: 1.5rem; opacity: 0.8; }
+  .produto__grade { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 6rem); align-items: start; }
+
+  .galeria { position: relative; }
+  .galeria__trilho { display: grid; gap: 1rem; }
+  .galeria__foto { margin: 0; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 8px; background: color-mix(in srgb, var(--rose) 20%, var(--seda)); }
+  .galeria__foto img { width: 100%; height: 100%; object-fit: cover; }
+  .galeria__trilho:focus-visible { outline-offset: 6px; }
+  .galeria__contador { display: none; }
+
+  .info__fixo { position: sticky; top: calc(var(--header) + 1rem); display: grid; gap: 1.6rem; }
+  .info__linha { font-size: var(--t-0); color: var(--rose-escuro); }
+  .info__nome { font-size: var(--t-4); font-style: italic; margin-top: -1rem; }
+  .info__precos { display: flex; gap: 2.5rem; margin: 0; }
+  .info__precos dt { font-size: var(--t-0); opacity: 0.7; }
+  .info__precos dd { margin: 0; font-family: var(--serif); font-size: var(--t-3); line-height: 1.1; }
+  .info__precos dd.info__consulta { font-family: var(--sans); font-size: var(--t-1); }
+  .info__form { display: grid; gap: 1.4rem; }
+  .opcoes { border: 0; margin: 0; padding: 0; }
+  .opcoes legend { font-size: var(--t-0); margin-bottom: 0.6rem; }
+  .opcoes legend span { opacity: 0.7; }
+  .opcoes__lista { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .opcao { position: relative; cursor: pointer; }
+  .opcao input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .opcao span { display: block; padding: 0.5rem 0.95rem; border-radius: 999px; font-size: var(--t-0); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ameixa) 30%, transparent); transition: background 0.3s, color 0.3s, box-shadow 0.3s; }
+  .opcao:hover span { box-shadow: inset 0 0 0 1px var(--ameixa); }
+  .opcao input:checked + span { background: var(--ameixa); color: var(--seda); box-shadow: none; }
+  .opcao input:focus-visible + span { outline: 2px solid var(--rose); outline-offset: 2px; }
+  .info__compra { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+  .qtd { display: inline-flex; align-items: center; border-radius: 999px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ameixa) 35%, transparent); }
+  .qtd button { width: 2.8rem; height: 3.2rem; font-size: 1.2rem; }
+  .qtd input { width: 2.6rem; text-align: center; font: inherit; border: 0; background: none; color: inherit; -moz-appearance: textfield; }
+  .qtd input::-webkit-inner-spin-button, .qtd input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .info__adicionar { flex: 1; min-width: 12rem; }
+  .info__perguntar { justify-self: start; font-size: var(--t-0); }
+  .info__descricao { padding-top: 1.4rem; border-top: 1px solid color-mix(in srgb, var(--ameixa) 15%, transparent); max-width: 60ch; }
+  .info__descricao :global(p + p) { margin-top: 0.8rem; }
+
+  .parecidos { padding-bottom: clamp(5rem, 10vw, 8rem); }
+  .parecidos h2 { font-size: var(--t-3); font-style: italic; margin-bottom: 2.5rem; }
+  .parecidos__grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem clamp(1rem, 2vw, 2rem); }
+
+  @media (max-width: 860px) {
+    .produto__grade { grid-template-columns: 1fr; }
+    .galeria { margin-inline: calc(var(--margem) * -1); }
+    .galeria__trilho { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 0.6rem; padding-inline: var(--margem); scrollbar-width: none; }
+    .galeria__trilho::-webkit-scrollbar { display: none; }
+    .galeria__foto { flex: 0 0 86%; scroll-snap-align: center; }
+    .galeria__contador { display: block; position: absolute; right: calc(var(--margem) + 0.8rem); bottom: 0.8rem; background: var(--seda); color: var(--ameixa); font-size: 0.8rem; padding: 0.25rem 0.7rem; border-radius: 999px; }
+    .info__fixo { position: static; }
+    .parecidos__grade { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+
+<script>
+  import { gsap, reduzido } from '../../scripts/motion';
+  import { adicionar } from '../../scripts/sacola';
+
+  const form = document.querySelector<HTMLFormElement>('[data-produto-form]');
+  if (form) {
+    const qtd = form.querySelector<HTMLInputElement>('input[name="qtd"]')!;
+    const limitar = (v: number) => Math.max(1, Math.min(999, Math.round(v) || 1));
+    form.querySelectorAll<HTMLButtonElement>('[data-qtd]').forEach((b) =>
+      b.addEventListener('click', () => (qtd.value = String(limitar(Number(qtd.value) + Number(b.dataset.qtd))))),
+    );
+    qtd.addEventListener('change', () => (qtd.value = String(limitar(Number(qtd.value)))));
+
+    const corEscolhida = form.querySelector('[data-cor-escolhida]');
+    const mostrarCor = () => {
+      const c = form.querySelector<HTMLInputElement>('input[name="cor"]:checked');
+      if (corEscolhida && c) corEscolhida.textContent = `: ${c.value}`;
+    };
+    form.addEventListener('change', mostrarCor);
+    mostrarCor();
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = new FormData(form);
+      adicionar({
+        slug: form.dataset.slug!,
+        nome: form.dataset.nome!,
+        foto: form.dataset.foto!,
+        link: form.dataset.link!,
+        cor: (d.get('cor') as string) || undefined,
+        tamanho: (d.get('tamanho') as string) || undefined,
+        qtd: limitar(Number(d.get('qtd'))),
+      });
+      const botao = form.querySelector<HTMLButtonElement>('.info__adicionar')!;
+      if (!reduzido) gsap.fromTo(botao, { scale: 0.94 }, { scale: 1, duration: 0.8, ease: 'elastic.out(1, 0.4)' });
+    });
+  }
+
+  // contador da galeria no celular
+  const trilho = document.querySelector<HTMLElement>('[data-galeria-trilho]');
+  const atual = document.querySelector('[data-galeria-atual]');
+  if (trilho && atual) {
+    const fotos = [...trilho.children] as HTMLElement[];
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) if (e.isIntersecting && e.intersectionRatio > 0.6) atual.textContent = String(fotos.indexOf(e.target as HTMLElement) + 1);
+    }, { root: trilho, threshold: 0.6 });
+    fotos.forEach((f) => io.observe(f));
+  }
+</script>
