@@ -25,9 +25,9 @@ export const site = {
 };
 
 export const categorias = {
-  vestidos: { nome: 'Vestidos', frase: 'Fluidez, cor e elegância do culto à festa.' },
-  conjuntos: { nome: 'Conjuntos', frase: 'Peças que se completam — e completam você.' },
-  blusinhas: { nome: 'Blusinhas', frase: 'Leveza para o dia a dia, com fé e estilo.' },
+  vestidos: { nome: 'Vestidos', frase: 'Do culto de domingo à festa de casamento: longos, midis, com manga e sem manga.' },
+  conjuntos: { nome: 'Conjuntos', frase: 'Conjuntos de duas e três peças que já saem combinando do cabide.' },
+  blusinhas: { nome: 'Blusinhas', frase: 'Blusinhas gospel com mensagens de fé, para usar no dia a dia.' },
 } as const;
 
 export type Categoria = keyof typeof categorias;

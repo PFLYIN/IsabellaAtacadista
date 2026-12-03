@@ -3,6 +3,8 @@ import '../styles/global.css';
 import '../styles/layout.css';
 import { site, url, categorias } from '../lib/site';
 import Sacola from '../components/Sacola.astro';
+import { Image } from 'astro:assets';
+import simbolo from '../assets/marca/simbolo.png';
 
 interface Props {
   titulo?: string;
@@ -25,7 +27,9 @@ const ativo = (c: string) => (atual === url(c).replace(/\/$/, '') ? 'page' : und
     <title>{tituloFinal}</title>
     <meta name="description" content={descricao} />
     <link rel="canonical" href={canonico} />
-    <link rel="icon" type="image/png" href={url('favicon.png')} />
+    <link rel="icon" type="image/png" sizes="64x64" href={url('favicon.png')} />
+    <link rel="icon" type="image/png" sizes="192x192" href={url('icone-192.png')} />
+    <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
     <meta name="theme-color" content="#3b0f1e" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
@@ -45,13 +49,13 @@ const ativo = (c: string) => (atual === url(c).replace(/\/$/, '') ? 'page' : und
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
     <div class="cortina" aria-hidden="true">
-      <p class="cortina__nome"><span>Isabella</span></p>
+      <p class="cortina__nome"><span>Isabella Atacadista</span></p>
     </div>
 
     <header class="topo" data-topo>
       <a class="topo__marca" href={url('/')} aria-label={`${site.nome}, página inicial`}>
-        <svg class="coroa" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 22h36M4 20 2 6l9 7 9-11 9 11 9-7-2 14Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-        <span>Isabella</span>
+        <Image class="topo__simbolo" src={simbolo} alt="" width={46} densities={[1, 2]} format="webp" loading="eager" />
+        <span class="topo__nome">Isabella <span>Atacadista</span></span>
       </a>
       <nav class="topo__nav" aria-label="Principal">
         <a href={url('catalogo')} aria-current={ativo('catalogo')}>Coleção</a>
@@ -61,8 +65,13 @@ const ativo = (c: string) => (atual === url(c).replace(/\/$/, '') ? 'page' : und
         <a href={url('sobre')} aria-current={ativo('sobre')}>Nossa história</a>
       </nav>
       <div class="topo__acoes">
-        <button class="topo__sacola" data-abrir-sacola aria-haspopup="dialog">
-          Sacola <span class="contador" data-contador>0</span>
+        <button class="topo__sacola" data-abrir-sacola data-sacolinha aria-haspopup="dialog">
+          <span class="sacolinha" aria-hidden="true">
+            <svg viewBox="0 0 40 46"><path class="sacolinha__alca" d="M13 15v-4a7 7 0 0 1 14 0v4" /><path class="sacolinha__corpo" d="M5 14h30l2.5 29.5h-35Z" /><path class="sacolinha__dobra" d="M5 14l2.2 4.5h25.6L35 14" /></svg>
+            <Image class="sacolinha__logo" src={simbolo} alt="" width={18} densities={[1, 2]} format="webp" loading="eager" />
+          </span>
+          <span class="topo__sacola-texto">Sacola</span>
+          <span class="contador" data-contador>0</span>
         </button>
         <button class="topo__menu" data-menu aria-expanded="false" aria-controls="menu-movel">
           <span class="sr-only">Abrir menu</span><i></i><i></i>
@@ -87,7 +96,8 @@ const ativo = (c: string) => (atual === url(c).replace(/\/$/, '') ? 'page' : und
     <footer class="rodape" data-tema-secao="ameixa">
       <div class="conteiner rodape__grade">
         <div class="rodape__marca">
-          <p class="rodape__nome">Isabella</p>
+          <Image class="rodape__simbolo" src={simbolo} alt="" width={72} densities={[1, 2]} format="webp" loading="lazy" />
+          <p class="rodape__nome">Isabella Atacadista</p>
           <p>Moda evangélica no atacado e no varejo. Loja própria desde {site.desde}.</p>
         </div>
         <div>

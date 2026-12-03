@@ -7,8 +7,8 @@ import { site, categorias, url, linkWhatsApp, type Categoria } from '../lib/site
 import fundadora from '../assets/marca/fundadora.jpg';
 import '../styles/home.css';
 
-const anel = [...destaques(), ...produtos.filter((p) => !destaques().includes(p))].slice(0, 12);
-const novidades = produtos.filter((p) => !anel.includes(p)).slice(0, 8);
+const arara = [...destaques(), ...produtos.filter((p) => !destaques().includes(p))].slice(0, 14);
+const maisPecas = produtos.filter((p) => !arara.includes(p)).slice(0, 8);
 const colecoes = (Object.keys(categorias) as Categoria[]).map((c) => {
   const itens = porCategoria(c);
   const capa = itens.find((p) => p.destaque) ?? itens[0];
@@ -16,22 +16,22 @@ const colecoes = (Object.keys(categorias) as Categoria[]).map((c) => {
 }).filter((c) => c.capa);
 
 const manifesto =
-  'Elegância para mulheres de valor. Cada peça é escolhida pela Isabel, que vende roupa há 27 anos, para você vestir com fé, conforto e beleza ou revender com preço justo.';
+  'Elegância para mulheres de valor. Cada peça passa pelas nossas mãos antes de chegar às suas: olhamos o tecido, o caimento e o acabamento, para você se vestir com fé, conforto e beleza, ou revender com preço justo.';
 const palavras = manifesto.split(' ');
 const zapOi = linkWhatsApp('Olá! Vim pelo site da Isabella Atacadista e gostaria de mais informações.');
 ---
 
 <Base tema="ameixa">
-  <!-- 1. Seda -->
+  <!-- 1. Cetim -->
   <section class="heroi" data-tema-secao="ameixa" data-heroi>
     <canvas class="heroi__seda" data-seda aria-hidden="true"></canvas>
     <div class="heroi__conteudo">
       <p class="heroi__sobre" data-heroi-sobe>
-        Vestidos, conjuntos e blusinhas escolhidos peça por peça em Juranda, Paraná, para quem veste e para quem revende.
+        Vestidos para o culto, para o casamento e para o almoço de domingo. Atacado para quem revende, varejo para quem quer uma peça só.
       </p>
-      <h1 class="heroi__titulo" aria-label="Isabella, moda evangélica no atacado e no varejo">
+      <h1 class="heroi__titulo" aria-label="Isabella Atacadista, moda evangélica no atacado e no varejo">
         <span class="heroi__nome" aria-hidden="true">{'Isabella'.split('').map((l) => <span class="letra"><span>{l}</span></span>)}</span>
-        <span class="heroi__linha" aria-hidden="true" data-heroi-sobe>moda evangélica no atacado e no varejo</span>
+        <span class="heroi__sobrenome" aria-hidden="true" data-heroi-sobe>Atacadista</span>
       </h1>
       <div class="heroi__acoes" data-heroi-sobe>
         <a class="botao botao--claro" href={url('catalogo')} data-magnetico>Ver a coleção</a>
@@ -49,44 +49,77 @@ const zapOi = linkWhatsApp('Olá! Vim pelo site da Isabella Atacadista e gostari
     <p class="manifesto__assinatura">{site.fundadora}, fundadora</p>
   </section>
 
-  <!-- 3. Anel 3D de destaques -->
-  <section class="anel" data-tema-secao="ameixa" data-anel aria-labelledby="anel-titulo">
-    <div class="anel__palco">
-      <div class="anel__centro">
-        <h2 id="anel-titulo">Destaques<br /><span class="italico">da coleção</span></h2>
-        <a class="botao botao--claro" href={url('catalogo')}>Ver todas as {produtos.length} peças</a>
-      </div>
-      <div class="anel__roda" data-roda style={`--n:${anel.length}`}>
-        {anel.map((p, i) => (
-          <a class="anel__item" href={url(`produto/${p.slug}`)} style={`--i:${i}`} data-cursor="Ver peça" draggable="false">
-            <Image src={p.fotos[0]} alt="" format="webp" widths={[280, 440, 600]} sizes="(max-width: 700px) 56vw, 18vw" loading="lazy" draggable="false" />
-            <span>{p.nome}</span>
-          </a>
+  <!-- 3. Arara: as peças em cabides numa barra dourada -->
+  <section class="arara" data-tema-secao="ameixa" aria-labelledby="arara-titulo">
+    <header class="arara__topo conteiner">
+      <h2 id="arara-titulo">Na arara agora</h2>
+      <p>Arraste os cabides para o lado e toque na peça que gostar para ver todas as fotos.</p>
+    </header>
+    <div class="arara__palco" data-arara>
+      <div class="arara__barra" aria-hidden="true"><i></i><i></i></div>
+      <ul class="arara__trilho" data-arara-trilho aria-label="Peças na arara">
+        {arara.map((p) => (
+          <li class="cabide" data-cabide>
+            <a href={url(`produto/${p.slug}`)} draggable="false" data-cursor="Ver peça">
+              <svg class="cabide__arame" viewBox="0 0 200 92" aria-hidden="true">
+                <path d="M100 40V31c0-5 9-7 9-16 0-7-5-11-9-11s-9 3-9 9" />
+                <path d="M100 40 16 80c-6 3-4 9 2 9h164c6 0 8-6 2-9Z" />
+              </svg>
+              <span class="cabide__peca">
+                <Image src={p.fotos[0]} alt="" format="webp" widths={[260, 400, 560]} sizes="(max-width: 700px) 62vw, 20vw" loading="lazy" draggable="false" />
+              </span>
+              <span class="cabide__etiqueta">
+                <span class="cabide__nome">{p.nome}</span>
+                <span class="cabide__info">{p.cores.length > 1 ? `${p.cores.length} cores` : (p.cores[0] ?? categorias[p.categoria].nome)}</span>
+              </span>
+            </a>
+          </li>
         ))}
+      </ul>
+    </div>
+    <div class="arara__rodape conteiner">
+      <div class="arara__setas">
+        <button type="button" data-arara-seta="-1" aria-label="Ver peças anteriores">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg>
+        </button>
+        <button type="button" data-arara-seta="1" aria-label="Ver mais peças">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
       </div>
-      <p class="anel__dica" aria-hidden="true">Arraste para girar</p>
+      <a class="botao botao--claro" href={url('catalogo')}>Ver todas as {produtos.length} peças</a>
     </div>
   </section>
 
-  <!-- 4. Coleções em rolagem horizontal -->
-  <section class="colecoes" data-tema-secao="seda" data-colecoes aria-label="Coleções">
-    <div class="colecoes__trilho" data-trilho>
-      <div class="colecoes__intro">
-        <h2>Três coleções,<br /><span class="italico">um só cuidado</span></h2>
-        <p>Do culto à festa, do dia a dia ao encontro de família.</p>
+  <!-- 4. Provadores: um para cada coleção -->
+  <section class="provadores" data-tema-secao="seda" aria-labelledby="provadores-titulo">
+    <div class="conteiner">
+      <header class="provadores__topo">
+        <h2 id="provadores-titulo">Escolha o seu provador</h2>
+        <p>Cada coleção tem o seu. Passe o mouse ou toque na cortina para espiar.</p>
+      </header>
+      <div class="provadores__grade">
+        {colecoes.map((c) => (
+          <article class="provador" data-provador aria-labelledby={`provador-${c.chave}`}>
+            <p class="provador__placa">
+              <span class="provador__nome" id={`provador-${c.chave}`}>{c.nome}</span>
+              <span class="provador__qtd">{c.qtd} {c.qtd === 1 ? 'modelo' : 'modelos'}</span>
+            </p>
+            <div class="provador__cabine">
+              <span class="provador__varao" aria-hidden="true"></span>
+              <Picture class="provador__foto" src={c.capa!.fotos[0]} alt="" formats={['avif', 'webp']} widths={[400, 640, 900]} sizes="(max-width: 760px) 90vw, 30vw" loading="lazy" />
+              <div class="provador__dentro" id={`dentro-${c.chave}`}>
+                <p>{c.frase}</p>
+                <a class="botao botao--claro" href={url(`catalogo?c=${c.chave}`)}>Ver {c.nome.toLowerCase()}</a>
+              </div>
+              <button type="button" class="provador__cortina" data-cortina aria-expanded="false" aria-controls={`dentro-${c.chave}`}>
+                <span class="sr-only">Abrir a cortina do provador de {c.nome.toLowerCase()}</span>
+                <span class="cortina-lado cortina-lado--esq" aria-hidden="true"></span>
+                <span class="cortina-lado cortina-lado--dir" aria-hidden="true"></span>
+              </button>
+            </div>
+          </article>
+        ))}
       </div>
-      {colecoes.map((c) => (
-        <a class="colecao" href={url(`catalogo?c=${c.chave}`)} data-cursor={`Ver ${c.nome.toLowerCase()}`}>
-          <div class="colecao__foto">
-            <Picture src={c.capa!.fotos[0]} alt="" formats={['avif', 'webp']} widths={[480, 800, 1100]} sizes="(max-width: 760px) 90vw, 40vw" loading="lazy" data-paralaxe />
-          </div>
-          <div class="colecao__texto">
-            <h3>{c.nome}</h3>
-            <p>{c.frase}</p>
-            <p class="colecao__qtd">{c.qtd} {c.qtd === 1 ? 'modelo' : 'modelos'}</p>
-          </div>
-        </a>
-      ))}
     </div>
   </section>
 
@@ -94,19 +127,19 @@ const zapOi = linkWhatsApp('Olá! Vim pelo site da Isabella Atacadista e gostari
   <div class="faixa" aria-hidden="true" data-faixa>
     <div class="faixa__trilho">
       {[0, 1].map(() => (
-        <p>Atacado e varejo <i>✦</i> Moda evangélica <i>✦</i> Juranda, Paraná <i>✦</i> Loja própria desde {site.desde} <i>✦</i> Enviamos para todo o Brasil <i>✦</i>&nbsp;</p>
+        <p>Atacado e varejo <i>✦</i> Moda evangélica <i>✦</i> Juranda, Paraná <i>✦</i> Loja própria desde {site.desde} <i>✦</i> Pedido pelo WhatsApp <i>✦</i>&nbsp;</p>
       ))}
     </div>
   </div>
 
-  <!-- 6. Novidades -->
+  <!-- 6. Mais peças -->
   <section class="novidades conteiner" data-tema-secao="blush" aria-labelledby="novidades-titulo">
     <header class="novidades__topo">
-      <h2 id="novidades-titulo">Na arara agora</h2>
+      <h2 id="novidades-titulo">Tem mais no cabide</h2>
       <a class="botao botao--contorno" href={url('catalogo')}>Ver a coleção completa</a>
     </header>
     <div class="novidades__grade">
-      {novidades.map((p) => <div class="novidades__item"><ProdutoCard produto={p} /></div>)}
+      {maisPecas.map((p) => <div class="novidades__item"><ProdutoCard produto={p} /></div>)}
     </div>
   </section>
 
@@ -119,9 +152,9 @@ const zapOi = linkWhatsApp('Olá! Vim pelo site da Isabella Atacadista e gostari
       <div class="fundadora__texto">
         <h2 id="fundadora-titulo">{site.anosDeVendas} anos vendendo<br /><span class="italico">com o mesmo cuidado</span></h2>
         <p>
-          A {site.fundadora} trabalha com vendas há {site.anosDeVendas} anos. Em {site.desde}, abriu a própria loja, a Isabella,
-          entregando peças de cidade em cidade para quem queria revender ou comprar direto.
-          Hoje a loja é referência em vestidos no atacado e no varejo, sem perder o atendimento de quem conhece cada cliente pelo nome.
+          São {site.anosDeVendas} anos vendendo roupa e conhecendo cliente pelo nome. Em {site.desde}, a {site.fundadora} abriu
+          a própria loja em Juranda e continuou fazendo o que sempre fez: levar peça boa, de cidade em cidade,
+          para quem compra para si e para quem revende.
         </p>
         <a class="botao botao--contorno" href={url('sobre')}>Conheça a nossa história</a>
       </div>
@@ -132,9 +165,9 @@ const zapOi = linkWhatsApp('Olá! Vim pelo site da Isabella Atacadista e gostari
   <section class="passos conteiner" data-tema-secao="blush" aria-labelledby="passos-titulo">
     <h2 id="passos-titulo">Como comprar</h2>
     <ol class="passos__lista">
-      <li><h3>Escolha as peças</h3><p>Navegue pela coleção e abra cada modelo para ver todas as fotos e cores.</p></li>
+      <li><h3>Escolha as peças</h3><p>Abra cada modelo para ver todas as fotos, as cores e os tamanhos.</p></li>
       <li><h3>Monte a sacola</h3><p>Escolha cor, tamanho e quantidade. Varejo ou atacado, você decide no final.</p></li>
-      <li><h3>Envie pelo WhatsApp</h3><p>A sacola vira uma mensagem pronta. A Isabel responde com valores, frete e formas de pagamento.</p></li>
+      <li><h3>Envie pelo WhatsApp</h3><p>A sacola vira uma mensagem pronta. A gente responde com valores, frete e formas de pagamento.</p></li>
     </ol>
   </section>
 

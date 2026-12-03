@@ -3,29 +3,29 @@ import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { site, linkWhatsApp, url } from '../lib/site';
 import fundadora from '../assets/marca/fundadora.jpg';
-import logo from '../assets/marca/logo.png';
+import logo from '../assets/marca/simbolo.png';
 
 const anos = new Date().getFullYear() - site.desde;
 ---
 
-<Base titulo="Nossa história" descricao={`A Isabella Atacadista nasceu em ${site.desde} do sonho de ${site.fundadora}. Moda evangélica no atacado e no varejo em Juranda, PR.`} tema="blush">
+<Base titulo="Nossa história" descricao={`${site.anosDeVendas} anos de vendas e loja própria desde ${site.desde}: a história da Isabella Atacadista, moda evangélica no atacado e no varejo em Juranda, PR.`} tema="blush">
   <section class="sobre-topo conteiner">
-    <h1 data-sobe>Nascida de um sonho,<br /><span class="italico">feita de parceria</span></h1>
+    <h1 data-sobe>Começou na estrada,<br /><span class="italico">de cidade em cidade</span></h1>
     <div class="sobre-topo__logo" data-logo>
-      <Picture src={logo} alt="Logo da Isabella Atacadista" formats={['avif', 'webp']} widths={[240, 480]} sizes="240px" />
+      <Picture src={logo} alt="Símbolo da Isabella Atacadista: uma coroa sobre o perfil de uma mulher" formats={["avif", "webp"]} widths={[240, 480]} sizes="240px" />
     </div>
   </section>
 
   <section class="historia conteiner">
     <div class="historia__texto">
       <p class="historia__abre">
-        A Isabel trabalha com vendas há {site.anosDeVendas} anos. Em {site.desde}, abriu a própria loja, a Isabella Atacadista, com entregas de cidade em cidade pela região, levando peças de qualidade para quem queria revender ou comprar direto.
+        Antes de ter loja, a Isabel já vendia roupa. Foram {site.anosDeVendas} anos aprendendo o que a cliente procura: peça bonita, que veste bem e cabe no bolso. Em {site.desde}, esse trabalho ganhou nome e endereço: a Isabella Atacadista, em Juranda.
       </p>
       <p>
-        O que começou com muita dedicação virou referência em vestidos no atacado e no varejo, com preço justo e um atendimento que coloca as pessoas em primeiro lugar.
+        A loja nasceu fazendo entregas de cidade em cidade pela região, e o costume ficou. Hoje somos referência em vestidos no atacado e no varejo, com preço justo e atendimento de quem conhece a cliente pelo nome.
       </p>
       <p>
-        Nosso compromisso é estar ao lado de quem empreende, ajudando a construir lojas, vitrines e sonhos. Entregamos roupas, e também confiança, parceria e compromisso.
+        Para quem revende, queremos ser mais que fornecedora: ajudar a escolher os modelos, montar a vitrine e ver o negócio crescer junto. Para quem compra para si, queremos que a peça chegue do jeito que estava na foto.
       </p>
     </div>
     <dl class="historia__numeros">
@@ -43,10 +43,10 @@ const anos = new Date().getFullYear() - site.desde;
         <h2>{site.fundadora}</h2>
         <p class="pessoa__papel">Fundadora e proprietária</p>
         <p>
-          São mais de {site.anosDeVendas} anos na área de vendas. A Isabel sempre acreditou que empreender é uma forma de transformar vidas e, desde os primeiros passos, se dedicou a oferecer produtos de qualidade e um atendimento de confiança, pensando em quem revende e em quem compra.
+          Mais de {site.anosDeVendas} anos vendendo ensinaram à Isabel que roupa boa muda o dia de quem veste e o mês de quem revende. Foi pensando nas duas que ela montou a loja.
         </p>
         <p>
-          Hoje ela segue à frente da loja com os mesmos princípios: honestidade, comprometimento e cuidado com cada cliente.
+          Ela continua à frente de tudo: escolhe os modelos, confere as peças e responde as clientes. Os princípios são os mesmos do começo: honestidade, compromisso e cuidado com cada pedido.
         </p>
         <blockquote>Seguimos firmes, levando moda, qualidade e parceria para quem quer vestir e empreender.</blockquote>
       </div>

@@ -1,4 +1,4 @@
-import { travarRolagem } from './motion';
+import { travarRolagem, gsap, reduzido } from './motion';
 
 export type Item = {
   slug: string;
@@ -37,17 +37,53 @@ export function avisar(texto: string) {
   avisoTimer = window.setTimeout(() => el.classList.remove('visivel'), 2600);
 }
 
-export function adicionar(novo: Item) {
+function pular(el: Element | null) {
+  if (!el) return;
+  el.classList.remove('pulo');
+  void (el as HTMLElement).offsetWidth;
+  el.classList.add('pulo');
+}
+
+/** A foto da peça voa até a sacolinha do topo, que dá um pulinho quando ela chega. */
+function voar(foto: string, origem: DOMRect | null, aoChegar: () => void) {
+  const sacola = document.querySelector<HTMLElement>('[data-sacolinha] .sacolinha');
+  if (!origem || !sacola || reduzido) return aoChegar();
+  // o topo pode estar escondido pela rolagem: mostra antes
+  document.querySelector('[data-topo]')?.classList.remove('escondido');
+  document.documentElement.classList.remove('topo-escondido');
+  const fim = sacola.getBoundingClientRect();
+  const tam = Math.min(origem.width, 220);
+  const img = Object.assign(document.createElement('img'), { src: foto, alt: '' });
+  Object.assign(img.style, {
+    position: 'fixed', zIndex: '990', left: '0', top: '0', width: `${tam}px`, height: `${tam * 1.33}px`,
+    objectFit: 'cover', borderRadius: '8px', pointerEvents: 'none', boxShadow: '0 20px 40px -12px rgb(59 15 30 / .55)',
+  });
+  document.body.append(img);
+  const x0 = origem.left + origem.width / 2 - tam / 2;
+  const y0 = origem.top + origem.height / 2 - (tam * 1.33) / 2;
+  const x1 = fim.left + fim.width / 2 - tam / 2;
+  const y1 = fim.top + fim.height * 0.6 - (tam * 1.33) / 2;
+  const escala = Math.max(0.08, (fim.width * 0.7) / tam);
+  const tl = gsap.timeline({ onComplete: () => { img.remove(); aoChegar(); } });
+  // x e y com curvas diferentes = a foto faz um arco
+  tl.fromTo(img, { x: x0, y: y0, scale: 1, rotate: 0, opacity: 1 },
+    { x: x1, duration: 0.85, ease: 'power2.inOut' }, 0)
+    .to(img, { y: y1, duration: 0.85, ease: 'back.in(1.4)' }, 0)
+    .to(img, { scale: escala, rotate: -14, borderRadius: '40%', duration: 0.85, ease: 'power2.in' }, 0)
+    .to(img, { opacity: 0, duration: 0.15 }, 0.72);
+}
+
+export function adicionar(novo: Item, origem: { rect: DOMRect; foto?: string } | null = null) {
   const itens = ler();
   const existente = itens.find((i) => chave(i) === chave(novo));
   if (existente) existente.qtd = Math.min(999, existente.qtd + novo.qtd);
   else itens.push({ ...novo, qtd: Math.max(1, Math.min(999, novo.qtd)) });
-  salvar(itens);
-  const c = document.querySelector('[data-contador]');
-  c?.classList.remove('pulo');
-  void (c as HTMLElement | null)?.offsetWidth;
-  c?.classList.add('pulo');
-  avisar(`${novo.nome} foi para a sacola`);
+  salvar(itens); // salva na hora: a animação é só enfeite
+  voar(origem?.foto || novo.foto, origem?.rect ?? null, () => {
+    pular(document.querySelector('[data-sacolinha] .sacolinha'));
+    pular(document.querySelector('[data-contador]'));
+    avisar(`${novo.nome} foi para a sacola`);
+  });
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...filhos: (Node | string)[]) {

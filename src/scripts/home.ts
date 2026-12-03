@@ -1,7 +1,6 @@
 import { gsap, ScrollTrigger, pronto, reduzido, aoRolar } from './motion';
 import { iniciarSeda } from './seda';
 
-const mm = gsap.matchMedia();
 
 // 1. Seda + entrada do título
 const canvas = document.querySelector<HTMLCanvasElement>('[data-seda]');
@@ -36,82 +35,102 @@ if (!reduzido) {
   });
 }
 
-// 3. Anel 3D: gira devagar sozinho, acelera com a rolagem e pode ser arrastado.
-//    Não prende a página: a rolagem segue normal.
-const roda = document.querySelector<HTMLElement>('[data-roda]');
-const palco = document.querySelector<HTMLElement>('.anel__palco');
-if (roda && palco) {
-  let giro = 20, vel = 0, incl = 0, inclAlvo = 0;
-  let visivel = false, arrastando = false, xAnt = 0, movido = 0;
-  const base = reduzido ? 0 : -7; // graus por segundo
-  const itens = [...roda.querySelectorAll<HTMLElement>('.anel__item')];
-  const passo = 360 / itens.length;
-  const desenhar = () => {
-    roda.style.setProperty('--giro', `${giro}deg`);
-    roda.style.setProperty('--incl', `${incl}deg`);
-    itens.forEach((el, i) => el.classList.toggle('costas', Math.cos(((i * passo + giro) * Math.PI) / 180) < 0.05));
+// 3. Arara: os cabides deslizam pela barra e balançam quando a cliente arrasta.
+//    No PC a arara tem profundidade (os cabides das pontas giram e vão para trás);
+//    no celular é um carrossel de arrastar, mais leve. Quem pede "reduzir movimento" vê tudo parado.
+const trilho = document.querySelector<HTMLElement>('[data-arara-trilho]');
+if (trilho) {
+  const cabides = [...trilho.querySelectorAll<HTMLElement>('[data-cabide]')];
+  const fisica = cabides.map((_, i) => ({ a: 0, v: 0, k: 0.8 + ((i * 37) % 10) / 25 }));
+  const largo = matchMedia('(min-width: 761px)');
+  let centros: number[] = [];
+  let visivel = false, mexendo = false, xAnt = trilho.scrollLeft;
+
+  const medir = () => {
+    const esq = trilho.getBoundingClientRect().left;
+    centros = cabides.map((c) => esq + c.offsetLeft + c.offsetWidth / 2);
   };
-  desenhar();
+  const desenhar = () => {
+    const meio = innerWidth / 2;
+    let ativo = false;
+    cabides.forEach((c, i) => {
+      const f = fisica[i];
+      // mola com atrito: o cabide volta para o lugar balançando
+      f.v += -f.a * 0.05 * f.k;
+      f.v *= 0.93;
+      f.a = Math.max(-8, Math.min(8, f.a + f.v));
+      if (Math.abs(f.a) > 0.03 || Math.abs(f.v) > 0.03) ativo = true;
+      let t = `rotate(${f.a.toFixed(2)}deg)`;
+      if (largo.matches) {
+        const d = Math.max(-1.3, Math.min(1.3, (centros[i] - trilho.scrollLeft - meio) / meio));
+        t = `perspective(1200px) translateZ(${(-Math.abs(d) * 110).toFixed(1)}px) rotateY(${(d * -26).toFixed(2)}deg) ${t}`;
+      }
+      c.style.transform = t;
+    });
+    return ativo;
+  };
 
-  new IntersectionObserver(([e]) => (visivel = e.isIntersecting)).observe(palco);
+  if (!reduzido) {
+    medir();
+    desenhar();
+    new ResizeObserver(() => { medir(); desenhar(); }).observe(trilho);
+    new IntersectionObserver(([e]) => (visivel = e.isIntersecting)).observe(trilho);
 
-  let yAnt = scrollY;
-  aoRolar(() => {
-    const d = scrollY - yAnt;
-    yAnt = scrollY;
-    if (visivel && !reduzido) vel = gsap.utils.clamp(-6, 6, vel - d * 0.04);
-  });
+    trilho.addEventListener('scroll', () => {
+      const dx = trilho.scrollLeft - xAnt;
+      xAnt = trilho.scrollLeft;
+      // empurrão proporcional à velocidade, para o lado contrário do movimento
+      fisica.forEach((f) => (f.v = Math.max(-0.9, Math.min(0.9, f.v - dx * 0.012 * f.k))));
+      mexendo = true;
+    }, { passive: true });
 
-  palco.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    arrastando = true; xAnt = e.clientX; movido = 0; vel = 0;
-    palco.classList.add('arrastando');
+    gsap.ticker.add(() => {
+      if (!visivel || !mexendo) return;
+      mexendo = desenhar();
+    });
+  }
+
+  // PC: arrastar com o mouse (com embalo ao soltar)
+  let segurando = false, x0 = 0, s0 = 0, movido = 0, vel = 0, ultimoX = 0;
+  trilho.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    segurando = true; x0 = ultimoX = e.clientX; s0 = trilho.scrollLeft; movido = 0; vel = 0;
+    gsap.killTweensOf(trilho);
   });
   addEventListener('pointermove', (e) => {
-    if (!arrastando) {
-      if (!reduzido && e.pointerType === 'mouse' && visivel) {
-        const r = palco.getBoundingClientRect();
-        inclAlvo = ((e.clientY - r.top) / r.height - 0.5) * -8;
-      }
-      return;
+    if (!segurando) return;
+    movido = Math.max(movido, Math.abs(e.clientX - x0));
+    vel = e.clientX - ultimoX;
+    ultimoX = e.clientX;
+    if (movido > 6) trilho.classList.add('arrastando');
+    trilho.scrollLeft = s0 - (e.clientX - x0);
+  });
+  addEventListener('pointerup', () => {
+    if (!segurando) return;
+    segurando = false;
+    requestAnimationFrame(() => trilho.classList.remove('arrastando'));
+    if (!reduzido && Math.abs(vel) > 1) {
+      gsap.to(trilho, { scrollLeft: trilho.scrollLeft - vel * 18, duration: 0.9, ease: 'power3.out' });
     }
-    const dx = e.clientX - xAnt;
-    xAnt = e.clientX;
-    movido += Math.abs(dx);
-    giro += dx * 0.28;
-    vel = reduzido ? 0 : dx * 0.28;
-    desenhar();
   });
-  const soltar = () => { arrastando = false; palco.classList.remove('arrastando'); };
-  addEventListener('pointerup', soltar);
-  addEventListener('pointercancel', soltar);
-  // arrastou? então não abre o produto sem querer
-  palco.addEventListener('click', (e) => { if (movido > 8) { e.preventDefault(); e.stopPropagation(); } }, true);
-  palco.addEventListener('dragstart', (e) => e.preventDefault());
+  trilho.addEventListener('click', (e) => { if (movido > 6) { e.preventDefault(); e.stopPropagation(); movido = 0; } }, true);
+  trilho.addEventListener('dragstart', (e) => e.preventDefault());
 
-  gsap.ticker.add((_t, dt) => {
-    if (!visivel || arrastando) return;
-    giro += (base * dt) / 1000 + vel;
-    vel *= 0.93;
-    incl += (inclAlvo - incl) * 0.06;
-    desenhar();
-  });
+  // setas (PC)
+  document.querySelectorAll<HTMLButtonElement>('[data-arara-seta]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const passo = (cabides[0]?.offsetWidth ?? 240) * 2;
+      trilho.scrollBy({ left: Number(b.dataset.araraSeta) * passo, behavior: reduzido ? 'auto' : 'smooth' });
+    }),
+  );
 }
 
-// 4. Coleções: rolagem horizontal (só em telas largas)
-mm.add('(min-width: 761px) and (prefers-reduced-motion: no-preference)', () => {
-  const trilho = document.querySelector<HTMLElement>('[data-trilho]');
-  if (!trilho) return;
-  const distancia = () => trilho.scrollWidth - innerWidth;
-  const anim = gsap.to(trilho, {
-    x: () => -distancia(), ease: 'none',
-    scrollTrigger: { trigger: '[data-colecoes]', start: 'top top', end: () => `+=${distancia()}`, pin: true, scrub: 0.8, invalidateOnRefresh: true },
-  });
-  gsap.utils.toArray<HTMLElement>('[data-colecoes] [data-paralaxe]').forEach((img) => {
-    gsap.fromTo(img, { xPercent: -6, yPercent: -8 }, {
-      xPercent: 6, yPercent: 0, ease: 'none',
-      scrollTrigger: { trigger: img.closest('.colecao'), containerAnimation: anim, start: 'left right', end: 'right left', scrub: true },
-    });
+// 4. Provadores: no PC a cortina abre ao passar o mouse (CSS); no toque e no teclado, ao clicar
+document.querySelectorAll<HTMLElement>('[data-provador]').forEach((p) => {
+  const botao = p.querySelector<HTMLButtonElement>('[data-cortina]');
+  botao?.addEventListener('click', () => {
+    const aberto = p.classList.toggle('aberto');
+    botao.setAttribute('aria-expanded', String(aberto));
   });
 });
 

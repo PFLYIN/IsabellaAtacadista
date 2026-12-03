@@ -9,18 +9,36 @@
 .topo.escondido { transform: translateY(-110%); }
 .topo.solido { background: color-mix(in srgb, var(--fundo) 82%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .topo[data-sobre-escuro] { color: var(--seda); }
-.topo__marca { display: inline-flex; align-items: center; gap: 0.55rem; font-family: var(--serif); font-style: italic; font-size: 1.6rem; justify-self: start; }
-.coroa { width: 1.6rem; color: var(--ouro); }
+/* logo: o símbolo antigo (coroa + rosto) e o nome como no logo original */
+.topo__marca { display: inline-flex; align-items: center; gap: 0.6rem; justify-self: start; }
+.topo__simbolo { width: 2.35rem; height: auto; }
+.topo__nome { display: grid; font-family: var(--serif); font-style: italic; font-size: 1.45rem; line-height: 0.95; }
+.topo__nome span { font-family: var(--sans); font-style: normal; font-size: 0.6rem; letter-spacing: 0.32em; text-transform: uppercase; margin-top: 0.2rem; padding-left: 0.1em; }
 .topo__nav { display: flex; gap: clamp(1rem, 2.2vw, 2.2rem); font-size: var(--t-0); letter-spacing: 0.02em; }
 .topo__nav a { position: relative; padding-block: 0.4rem; }
 .topo__nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 0.5s var(--ease); }
 .topo__nav a:hover::after, .topo__nav a[aria-current='page']::after { transform: scaleX(1); transform-origin: left; }
 .topo__acoes { justify-self: end; display: flex; align-items: center; gap: 1rem; }
-.topo__sacola { display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--t-0); padding: 0.55rem 0.95rem; border-radius: 999px; box-shadow: inset 0 0 0 1px currentColor; transition: background 0.3s, color 0.3s; }
-.topo__sacola:hover { background: var(--tinta); color: var(--fundo); }
-.contador { display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; border-radius: 999px; background: var(--rose); color: var(--seda); font-size: 0.75rem; }
+/* sacolinha de papel com o logo */
+.topo__sacola { position: relative; display: inline-flex; align-items: center; gap: 0.55rem; font-size: var(--t-0); padding: 0.2rem 0.3rem; }
+.sacolinha { position: relative; display: block; width: 2.3rem; height: 2.65rem; transform-origin: 50% 100%; }
+.sacolinha svg { width: 100%; height: 100%; overflow: visible; }
+.sacolinha__corpo { fill: #f3e1da; stroke: color-mix(in srgb, var(--ameixa) 55%, #f3e1da); stroke-width: 1.2; stroke-linejoin: round; }
+.sacolinha__dobra { fill: none; stroke: color-mix(in srgb, var(--ameixa) 25%, #f3e1da); stroke-width: 1; }
+.sacolinha__alca { fill: none; stroke: var(--ouro); stroke-width: 2.2; stroke-linecap: round; }
+.sacolinha__logo { position: absolute; left: 50%; top: 58%; width: 1.05rem; height: auto; translate: -50% -50%; }
+.topo__sacola:hover .sacolinha { animation: balanca 0.9s var(--ease); }
+.sacolinha.pulo { animation: pulinho 0.75s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes balanca { 30% { rotate: -9deg; } 60% { rotate: 6deg; } }
+@keyframes pulinho { 0% { transform: scale(1, 1); } 25% { transform: translateY(2px) scale(1.15, 0.82); } 55% { transform: translateY(-9px) scale(0.92, 1.1); } 80% { transform: translateY(0) scale(1.05, 0.95); } }
+.contador { position: absolute; left: 1.75rem; top: -0.1rem; display: inline-grid; place-items: center; min-width: 1.25rem; height: 1.25rem; padding-inline: 0.25rem; border-radius: 999px; background: var(--rose-escuro); color: var(--seda); font-size: 0.7rem; box-shadow: 0 0 0 2px var(--fundo); transition: box-shadow 0.9s var(--ease); }
 .contador.pulo { animation: pulo 0.6s var(--ease); }
 @keyframes pulo { 40% { transform: scale(1.45); } }
+@media (max-width: 760px) {
+  .topo__sacola-texto { display: none; }
+  .topo__nome { font-size: 1.2rem; }
+  .topo__simbolo { width: 2rem; }
+}
 .topo__menu { display: none; width: 2.6rem; height: 2.6rem; position: relative; }
 .topo__menu i { position: absolute; left: 0.5rem; right: 0.5rem; height: 1.5px; background: currentColor; transition: transform 0.4s var(--ease); }
 .topo__menu i:first-of-type { top: 1rem; } .topo__menu i:last-of-type { top: 1.55rem; }
@@ -47,7 +65,8 @@ body.menu-aberto .topo { color: var(--seda); }
 /* ============ Rodapé ============ */
 .rodape { background: var(--ameixa); color: var(--seda); padding: clamp(4rem, 10vw, 8rem) 0 2rem; position: relative; z-index: 2; }
 .rodape__grade { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 2.5rem; }
-.rodape__nome { font-family: var(--serif); font-style: italic; font-size: var(--t-4); line-height: 1; margin-bottom: 1rem; }
+.rodape__simbolo { width: 4.2rem; height: auto; margin-bottom: 1.2rem; }
+.rodape__nome { font-family: var(--serif); font-style: italic; font-size: var(--t-3); line-height: 1; margin-bottom: 1rem; }
 .rodape__titulo { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: var(--t-2); color: var(--blush); margin-bottom: 0.8rem; }
 .rodape p + p { margin-top: 0.35rem; }
 .rodape__fim { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid color-mix(in srgb, var(--seda) 18%, transparent); font-size: var(--t-0); opacity: 0.7; }

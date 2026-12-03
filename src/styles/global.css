@@ -138,7 +138,7 @@ body[data-tema='ameixa'] .cursor.ativo .cursor__ponto { background: var(--rose);
   position: fixed; inset: 0; z-index: 950; background: var(--ameixa); color: var(--seda);
   display: grid; place-items: center; pointer-events: none;
 }
-.cortina__nome { font-family: var(--serif); font-style: italic; font-size: var(--t-4); overflow: hidden; }
+.cortina__nome { font-family: var(--serif); font-style: italic; font-size: clamp(2rem, 1rem + 5vw, 5.2rem); white-space: nowrap; overflow: hidden; }
 .cortina__nome span { display: inline-block; }
 html.sem-cortina .cortina { display: none; }
 
