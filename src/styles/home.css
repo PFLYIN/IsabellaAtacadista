@@ -172,7 +172,7 @@
 .colecao__foto { display: block; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 4px; position: relative; }
 .colecao__foto img { width: 100%; height: 100%; object-fit: cover; transition: scale 1.4s var(--ease); }
 .colecao:hover .colecao__foto img, .colecao:focus-visible .colecao__foto img { scale: 1.05; }
-.colecao__nome { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(2.6rem, 1.4rem + 3.4vw, 5rem); line-height: 0.9; margin-top: -0.55em; position: relative; z-index: 1; padding-left: 0.08em; }
+.colecao__nome { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(2.6rem, 1.4rem + 3.4vw, 5rem); line-height: 0.9; margin-top: -0.2em; position: relative; z-index: 1; padding-left: 0.08em; }
 .colecao__frase { max-width: 30ch; }
 .colecao__qtd { font-size: var(--t-0); opacity: 0.7; }
 @media (max-width: 760px) {
