@@ -44,56 +44,125 @@
   .manifesto__assinatura { margin-top: 1.6rem; }
 }
 
-/* ============ 3. A luz ============ */
-/* sem WebGL / reduzir movimento: composição parada */
-.luz { position: relative; background: #0d0206; color: var(--seda); }
-.luz__palco { position: relative; padding: clamp(4.5rem, 9vw, 7rem) var(--margem); display: grid; gap: 2rem; justify-items: center; text-align: center; }
-.luz__gl, .luz__dica, .luz__abre, .luz__peca { display: none; }
-.luz__estatico { display: flex; gap: clamp(0.6rem, 2vw, 1.6rem); justify-content: center; order: 2; }
-.luz__estatico a { width: min(26vw, 260px); aspect-ratio: 3 / 4; overflow: hidden; border-radius: 6px; }
-.luz__estatico img { width: 100%; height: 100%; object-fit: cover; }
-.luz__lado { max-width: 34rem; }
-.luz__rotulo { font-family: var(--serif); font-style: italic; font-size: var(--t-3); line-height: 1; margin-bottom: 0.5rem; }
-.luz__final { order: 1; }
-.luz__final h2 { font-size: clamp(2.3rem, 1.3rem + 4.4vw, 5.8rem); line-height: 0.98; font-style: italic; }
-.luz__ref { margin-top: 1rem; font-size: var(--t-0); letter-spacing: 0.04em; opacity: 0.75; }
-.luz__cta { order: 3; --b-fundo: var(--seda); --b-tinta: var(--ameixa); }
+/* ============ 3. A revista ============ */
+/* sem animação (ou "reduzir movimento"): as páginas uma embaixo da outra */
+.revista { position: relative; }
+.revista__palco { position: relative; }
+.revista__capa { position: relative; background: var(--seda); color: var(--ameixa); padding: clamp(5rem, 10vw, 8rem) var(--margem) clamp(3rem, 6vw, 5rem); display: grid; gap: 1.6rem; }
+.revista__titulo { font-size: var(--t-5); font-style: italic; line-height: 0.9; }
+.revista__titulo .linha, .revista__verso .linha { display: block; overflow: hidden; padding: 0 0.08em 0.1em 0; }
+.revista__titulo .linha > span, .revista__verso .linha > span { display: inline-block; }
+.revista__titulo .linha { white-space: nowrap; }
+.revista__titulo .linha:nth-child(2) { padding-left: 0.6em; }
+.revista__sub { max-width: 30ch; font-size: var(--t-1); text-wrap: pretty; }
+.revista__capa-foto { display: grid; gap: 0.6rem; width: min(100%, 26rem); }
+.revista__capa-img { display: block; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 4px; }
+.revista__capa-img img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; transition: scale 1.2s var(--ease); }
+.revista__capa-foto:hover img { scale: 1.04; }
+.revista__capa-legenda { font-size: var(--t-0); opacity: 0.75; }
+.revista__indice { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; max-width: 26rem; }
+.revista__indice a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); transition: padding 0.5s var(--ease); }
+.revista__indice a:hover, .revista__indice a:focus-visible { padding-left: 0.6rem; }
+.revista__indice-nome { font-family: var(--serif); font-style: italic; font-size: var(--t-2); }
+.revista__indice-num { font-size: var(--t-0); font-variant-numeric: tabular-nums; opacity: 0.7; }
+.revista__sombra, .look__dobra, .look__corpo, .look__nome--contorno { display: none; }
 
-/* com WebGL: palco preso na tela por 6 telas de rolagem */
-.luz--viva { height: 600vh; background: #0d0206; }
-.luz--viva .luz__palco { position: sticky; top: 0; height: 100vh; height: 100svh; padding: 0; display: block; overflow: hidden; text-align: left; }
-.luz--viva .luz__gl { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-.luz--viva .luz__estatico { display: none; }
-.luz--viva .luz__texto { position: absolute; opacity: 0; visibility: hidden; will-change: opacity, transform, filter; }
-.luz--viva .luz__dica { display: block; left: 50%; top: 50%; translate: -50% -50%; font-family: var(--serif); font-style: italic; font-size: var(--t-2); opacity: 0.8; white-space: nowrap; }
-.luz--viva .luz__abre {
-  display: block; left: var(--margem); top: 50%; translate: 0 -50%; max-width: 30vw;
-  font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(2.4rem, 1rem + 2.4vw, 3.8rem); line-height: 0.98;
-  text-shadow: 0 0 40px rgb(255 200 140 / 0.25);
-}
-.luz--viva .luz__lado { top: 50%; translate: 0 -50%; max-width: min(30vw, 26rem); font-size: var(--t-1); line-height: 1.5; }
-.luz--viva .luz__lado--esq { left: var(--margem); }
-.luz--viva .luz__lado--dir { right: var(--margem); }
-.luz--viva .luz__rotulo { font-size: clamp(2.6rem, 1.4rem + 3.6vw, 5.6rem); font-weight: 500; line-height: 0.95; margin-bottom: 1.2rem; text-shadow: 0 0 40px rgb(255 200 140 / 0.25); }
-.luz--viva .luz__final { left: 0; right: 0; top: 9vh; text-align: center; color: var(--ameixa); padding-inline: var(--margem); }
-.luz--viva .luz__cta { position: absolute; left: 50%; bottom: 8vh; margin-left: -5.5rem; width: 11rem; opacity: 0; visibility: hidden; --b-fundo: var(--ameixa); --b-tinta: var(--seda); }
-.luz--viva .luz__peca { position: absolute; border-radius: 6px; }
-.luz--viva .luz__peca:focus-visible { outline: 2px solid var(--ameixa); outline-offset: 4px; }
+.look { position: relative; overflow: hidden; background: var(--fundo-look); color: var(--tinta-look); }
+.look__dentro { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); gap: 2rem 5vw; align-items: center; padding: clamp(4rem, 8vw, 7rem) var(--margem); }
+.look__nome { grid-column: 1 / -1; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: min(22vw, calc(130vw / var(--n))); line-height: 0.8; white-space: nowrap; letter-spacing: -0.02em; }
+.look__nome .letra { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.06em 0.04em 0.16em; margin: -0.06em -0.04em -0.16em; }
+.look__nome .letra > span { display: inline-block; }
+.look__foto { display: block; position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 4px; }
+.look__camada { position: absolute; inset: 0; overflow: hidden; }
+.look__camada img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.look__foto .look__camada:not(:first-child) { display: none; }
+.look__info { display: grid; gap: 1rem; justify-items: start; max-width: 28rem; }
+.look__num { font-size: var(--t-0); letter-spacing: 0.08em; font-variant-numeric: tabular-nums; opacity: 0.75; }
+.look__titulo { font-size: var(--t-3); font-style: italic; }
+.look__texto { max-width: 34ch; }
+.look__cores { list-style: none; margin: 0.4rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.3rem; font-size: var(--t-0); }
+.look__cores li { display: inline-flex; align-items: center; gap: 0.55rem; }
+.look__amostra { width: 0.95rem; height: 0.95rem; border-radius: 50%; background: var(--a); box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 50%, transparent); }
+.look__link { margin-top: 0.4rem; }
+
+.revista__fim { position: relative; background: var(--seda); color: var(--ameixa); padding: clamp(5rem, 10vw, 8rem) var(--margem); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.revista__verso { font-family: var(--serif); font-style: italic; font-size: clamp(2.3rem, 1.2rem + 4.4vw, 5.8rem); line-height: 0.95; }
+.revista__ref { margin-top: 1rem; font-size: var(--t-0); letter-spacing: 0.04em; opacity: 0.75; }
+.revista__leque { display: flex; justify-content: center; margin: clamp(2.5rem, 5vw, 4rem) 0; }
+.revista__folha { width: clamp(6.5rem, 14vw, 13rem); aspect-ratio: 3 / 4; margin-inline: clamp(-1.6rem, -1.4vw, -0.6rem); overflow: hidden; border-radius: 4px; rotate: var(--r); translate: 0 var(--y); box-shadow: 0 24px 50px -22px rgb(59 15 30 / 0.45); transition: translate 0.6s var(--ease); }
+.revista__folha:hover, .revista__folha:focus-visible { translate: 0 calc(var(--y) - 1rem); }
+.revista__folha img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+
 @media (max-width: 760px) {
-  .luz__estatico a { width: 28vw; }
-  .luz--viva { height: 560vh; }
-  .luz--viva .luz__abre { left: var(--margem); right: var(--margem); top: 12svh; translate: 0 0; max-width: none; font-size: clamp(2.4rem, 11vw, 3.4rem); }
-  .luz--viva .luz__lado { left: var(--margem); right: var(--margem); top: 64svh; translate: 0 0; max-width: none; }
-  .luz--viva .luz__lado--dir { left: var(--margem); }
-  .luz--viva .luz__rotulo { font-size: clamp(2.4rem, 11vw, 3.2rem); margin-bottom: 0.7rem; }
-  .luz--viva .luz__final { top: 11svh; }
-  .luz--viva .luz__final h2 { font-size: clamp(2.1rem, 9.5vw, 2.9rem); }
-  .luz--viva .luz__cta { bottom: auto; top: 64svh; }
+  .look__dentro { grid-template-columns: 1fr; }
+}
+@media (min-width: 901px) {
+  .revista__capa { grid-template-columns: 1fr minmax(0, 26rem); align-items: start; column-gap: 5vw; }
+  .revista__capa-foto { grid-column: 2; grid-row: 1 / span 3; }
+  .revista__titulo, .revista__sub, .revista__indice { grid-column: 1; }
 }
 
-/* ============ 4. Coleções (com a luz da janela) ============ */
-[data-janela] { position: relative; }
-.janela-gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; mix-blend-mode: multiply; }
+/* com animação: o palco fica preso na tela e as páginas viram com a rolagem */
+.revista--viva { height: calc(var(--altura, 900) * 1svh); }
+.revista--viva .revista__palco { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--seda); }
+.revista--viva .revista__capa,
+.revista--viva .look,
+.revista--viva .revista__fim { position: absolute; inset: 0; transform-origin: 50% 0; }
+.revista--viva .revista__sombra { display: block; position: absolute; inset: 0; background: #12040a; opacity: 0; pointer-events: none; z-index: 9; }
+
+.revista--viva .revista__capa { padding: calc(var(--header) + 3vh) var(--margem) 5vh; grid-template-columns: 1fr auto; grid-template-rows: auto auto 1fr; align-items: start; align-content: stretch; gap: 1.4rem 4vw; }
+.revista--viva .revista__titulo { grid-column: 1; font-size: min(1rem + 9.2vw, 21vh, 13rem); }
+.revista--viva .revista__capa-foto { grid-column: 2; grid-row: 1 / -1; width: min(32vw, 56vh); align-self: center; margin-right: 3vw; }
+.revista--viva .revista__sub { grid-column: 1; }
+.revista--viva .revista__indice { grid-column: 1; align-self: end; width: min(26rem, 40vw); }
+
+.revista--viva .look__dentro { position: absolute; inset: 0; display: block; padding: 0; }
+.revista--viva .look__nome { position: absolute; z-index: 1; left: 2.5vw; bottom: 0; font-size: min(26vw, calc(140vw / var(--n)), 48vh); will-change: transform; }
+.revista--viva .look__nome--contorno { display: block; z-index: 3; color: transparent; -webkit-text-stroke: 1.5px var(--tinta-look); pointer-events: none; }
+.revista--viva .look--inverso .look__nome { left: auto; right: 2.5vw; }
+.revista--viva .look__foto { --fw: min(61.5vh, 36vw); position: absolute; z-index: 2; top: calc(var(--header) + 1vh); left: 24vw; width: var(--fw); height: auto; }
+.revista--viva .look__foto .look__camada:not(:first-child) { display: block; }
+.revista--viva .look__corpo { display: block; position: absolute; z-index: 4; top: 42vh; left: 13vw; width: min(14vw, 26vh); aspect-ratio: 2 / 3; overflow: hidden; border-radius: 3px; box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.5); }
+.revista--viva .look__info { position: absolute; z-index: 4; top: 27vh; left: calc(24vw + min(61.5vh, 36vw) + 4vw); width: min(26vw, 25rem); }
+.revista--viva .look--inverso .look__foto { left: auto; right: 24vw; }
+.revista--viva .look--inverso .look__corpo { left: auto; right: 13vw; }
+.revista--viva .look--inverso .look__info { left: auto; right: calc(24vw + min(61.5vh, 36vw) + 4vw); }
+.revista--viva .look__cores li { transition: none; }
+.revista--viva .look__titulo { font-size: clamp(2rem, 1rem + 2.3vw, 3.6rem); }
+.revista--viva .look__dobra {
+  display: block; position: absolute; left: 0; right: 0; top: 100%; height: 24vh; z-index: 8; pointer-events: none;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.4) 0 1px, rgb(0 0 0 / 0.22) 1px, rgb(0 0 0 / 0) 100%);
+}
+
+.revista--viva .revista__fim { display: flex; justify-content: center; padding: calc(var(--header) + 2vh) var(--margem) 6vh; }
+.revista--viva .revista__leque { margin: 3.5vh 0 5vh; }
+.revista--viva .revista__folha { width: min(17vw, 29vh); rotate: none; translate: none; transition: scale 0.6s var(--ease); }
+.revista--viva .revista__folha:hover, .revista--viva .revista__folha:focus-visible { scale: 1.05; }
+
+/* celular e telas em pé: foto em cima, nome cruzando a foto, texto embaixo */
+@media (max-width: 900px), (max-aspect-ratio: 1 / 1) {
+  .revista--viva .revista__capa { grid-template-columns: 1fr 1.25fr; grid-template-rows: auto auto auto; align-content: center; gap: 1.2rem 4vw; padding-top: var(--header); }
+  .revista--viva .revista__titulo { grid-column: 1 / -1; font-size: clamp(3.4rem, 17vw, 8rem); }
+  .revista--viva .revista__capa-foto { grid-column: 2; grid-row: 2; width: 100%; margin: 0; align-self: start; }
+  .revista--viva .revista__sub { grid-column: 1; grid-row: 2; align-self: end; font-size: var(--t-0); }
+  .revista--viva .revista__indice { grid-column: 1 / -1; grid-row: 3; width: 100%; }
+  .revista--viva .revista__indice a { padding: 0.35rem 0; }
+  .revista--viva .look__info, .revista--viva .look--inverso .look__info { top: auto; }
+  .revista--viva .look__foto { top: calc(var(--header) + 1svh); left: 6vw; width: min(72vw, 49svh); }
+  .revista--viva .look--inverso .look__foto { left: auto; right: 6vw; }
+  .revista--viva .look__corpo { top: calc(var(--header) + 25svh); left: auto; right: 3vw; width: min(29vw, 20svh); }
+  .revista--viva .look--inverso .look__corpo { right: auto; left: 3vw; }
+  .revista--viva .look__nome { bottom: auto; top: calc(var(--header) + 1svh + min(72vw, 49svh) * 4 / 3 - 0.55em); font-size: min(30vw, calc(118vw / var(--n))); }
+  .revista--viva .look__info,
+  .revista--viva .look--inverso .look__info { top: auto; bottom: 4svh; left: var(--margem); right: var(--margem); width: auto; gap: 0.6rem; }
+  .revista--viva .look__titulo { font-size: clamp(1.7rem, 7.5vw, 2.4rem); }
+  .revista--viva .look__texto { font-size: var(--t-0); line-height: 1.5; }
+  .revista--viva .look__num { display: none; }
+  .revista--viva .revista__verso { font-size: clamp(2.2rem, 10vw, 3.6rem); }
+  .revista--viva .revista__folha { width: 27vw; margin-inline: -2.4vw; }
+}
+
+/* ============ 4. Coleções ============ */
 .colecoes { padding-block: clamp(5rem, 10vw, 9rem) clamp(6rem, 12vw, 10rem); overflow: hidden; }
 .colecoes__titulo { font-size: var(--t-5); line-height: 0.95; font-style: italic; margin-bottom: clamp(2.5rem, 5vw, 4.5rem); }
 .colecoes__grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.2rem, 3vw, 3rem); align-items: start; }
@@ -102,14 +171,7 @@
 .colecao:nth-child(3) { margin-top: clamp(1.5rem, 4vw, 4rem); }
 .colecao__foto { display: block; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 4px; position: relative; }
 .colecao__foto img { width: 100%; height: 100%; object-fit: cover; transition: scale 1.4s var(--ease); }
-/* um risco de luz atravessa a foto ao passar o mouse */
-.colecao__foto::after {
-  content: ''; position: absolute; inset: -20%; pointer-events: none;
-  background: linear-gradient(105deg, transparent 40%, rgb(255 244 220 / 0.55) 50%, transparent 60%);
-  translate: -70% 0; transition: translate 1.1s var(--ease);
-}
 .colecao:hover .colecao__foto img, .colecao:focus-visible .colecao__foto img { scale: 1.05; }
-.colecao:hover .colecao__foto::after, .colecao:focus-visible .colecao__foto::after { translate: 70% 0; }
 .colecao__nome { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(2.6rem, 1.4rem + 3.4vw, 5rem); line-height: 0.9; margin-top: -0.55em; position: relative; z-index: 1; padding-left: 0.08em; }
 .colecao__frase { max-width: 30ch; }
 .colecao__qtd { font-size: var(--t-0); opacity: 0.7; }
@@ -123,16 +185,6 @@
 .faixa { overflow: hidden; padding-block: 2.2rem; border-block: 1px solid color-mix(in srgb, var(--tinta) 20%, transparent); }
 .faixa__trilho { display: flex; width: max-content; will-change: transform; }
 .faixa p { font-family: var(--serif); font-style: italic; font-size: var(--t-4); line-height: 1.1; white-space: nowrap; }
-/* um reflexo dourado corre pelas letras, como luz passando */
-@supports (background-clip: text) or (-webkit-background-clip: text) {
-  .faixa p {
-    background: linear-gradient(100deg, var(--tinta) 0 42%, #b98c4f 46%, #fff3d6 50%, #b98c4f 54%, var(--tinta) 58% 100%) 0 0 / 260% 100%;
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    animation: reflexo 4.5s linear infinite;
-  }
-  .faixa i { -webkit-text-fill-color: var(--rose); }
-}
-@keyframes reflexo { from { background-position: 100% 0; } to { background-position: 0 0; } }
 .faixa i { font-style: normal; color: var(--rose); font-size: 0.5em; vertical-align: middle; margin: 0 0.5em; }
 
 /* ============ 6. Novidades ============ */

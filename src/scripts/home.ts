@@ -1,7 +1,6 @@
 import { gsap, ScrollTrigger, pronto, reduzido, aoRolar } from './motion';
 import { iniciarSeda } from './seda';
-import { iniciarLuz } from './3d/luz';
-import { iniciarJanela } from './3d/janela';
+import { iniciarRevista } from './revista';
 
 
 // 1. Seda + entrada do título
@@ -37,35 +36,15 @@ if (!reduzido) {
   });
 }
 
-// 3. A luz: anúncio que acontece com a rolagem (sem WebGL, ou com "reduzir movimento",
-//    fica uma composição parada com as três peças e a frase).
-const secaoLuz = document.querySelector<HTMLElement>('[data-luz]');
-const glLuz = document.querySelector<HTMLCanvasElement>('[data-luz-gl]');
-if (secaoLuz && glLuz && !reduzido) {
-  let fotos: { src: string }[] = [];
-  try { fotos = JSON.parse(secaoLuz.dataset.fotos || '[]'); } catch {}
-  secaoLuz.classList.add('luz--viva');
-  const ok = iniciarLuz({
-    secao: secaoLuz,
-    canvas: glLuz,
-    fotos,
-    textos: [...secaoLuz.querySelectorAll<HTMLElement>('[data-luz-texto]')],
-    links: [...secaoLuz.querySelectorAll<HTMLAnchorElement>('[data-luz-link]')],
-    cta: secaoLuz.querySelector<HTMLElement>('[data-luz-cta]'),
-  });
-  if (!ok) secaoLuz.classList.remove('luz--viva');
+// 3. A revista: a coleção folheada com a rolagem (com "reduzir movimento",
+//    as páginas ficam uma embaixo da outra, paradas)
+const revista = document.querySelector<HTMLElement>('[data-revista]');
+if (revista && !reduzido) {
+  iniciarRevista(revista);
   ScrollTrigger.refresh();
 }
 
-// 4. Luz da janela por cima das coleções e da seção da fundadora
-if (!reduzido) {
-  document.querySelectorAll<HTMLElement>('[data-janela]').forEach((s) => {
-    const cv = s.querySelector<HTMLCanvasElement>('[data-janela-gl]');
-    if (cv && !iniciarJanela(s, cv)) cv.remove();
-  });
-}
-
-// 5. Faixa: corre sozinha e acelera/inverte com a rolagem
+// 4. Faixa: corre sozinha e acelera/inverte com a rolagem
 const faixa = document.querySelector<HTMLElement>('.faixa__trilho');
 if (faixa && !reduzido) {
   const setX = gsap.quickSetter(faixa, 'xPercent');
@@ -85,7 +64,7 @@ if (faixa && !reduzido) {
   });
 }
 
-// 6. Fundadora: o círculo (como o do logo) se abre
+// 5. Fundadora: o círculo (como o do logo) se abre
 if (!reduzido) {
   gsap.fromTo('[data-fundadora-foto]', { clipPath: 'circle(44% at 50% 45%)' }, {
     clipPath: 'circle(75% at 50% 45%)', ease: 'none',

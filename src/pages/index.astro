@@ -1,5 +1,5 @@
 ---
-import { Picture, Image, getImage } from 'astro:assets';
+import { Picture, Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import ProdutoCard from '../components/ProdutoCard.astro';
 import { produtos, destaques, porCategoria } from '../lib/produtos';
@@ -7,18 +7,61 @@ import { site, categorias, url, linkWhatsApp, type Categoria } from '../lib/site
 import fundadora from '../assets/marca/fundadora.jpg';
 import '../styles/home.css';
 
-// as quatro fotos do anúncio de luz: abertura, tecido, caimento e acabamento
-const escolhaLuz = [
-  { slug: 'vestido-lia', foto: 0 },
-  { slug: 'conjunto-tweed', foto: 1 },
-  { slug: 'vestido-gabriela', foto: 0 },
-  { slug: 'vestido-rafaela', foto: 0 },
+// A revista: quatro peças, cada uma em três cores. Ao rolar, a página vira e a peça
+// troca de cor; o fundo acompanha a cor do vestido. "foto" é a foto de perto e
+// "corpo" a de corpo inteiro, na ordem das fotos da pasta (0 = 01.jpg).
+const SEDA = '#fbf3f1', AMEIXA = '#3b0f1e';
+const revistaDef = [
+  {
+    slug: 'vestido-lia', curto: 'Lia',
+    texto: 'Manga bufante, cinto marcando a cintura e saia rodada até o meio da canela. Vai do culto ao almoço de domingo.',
+    cores: [
+      { nome: 'Branco', fundo: '#ece3d8', tinta: AMEIXA, amostra: '#f6f2ea', foto: 0, corpo: 3 },
+      { nome: 'Terracota', fundo: '#a54a30', tinta: SEDA, amostra: '#c0562f', foto: 1, corpo: 4 },
+      { nome: 'Verde', fundo: '#2f3d2b', tinta: SEDA, amostra: '#3f5534', foto: 2, corpo: 5 },
+    ],
+  },
+  {
+    slug: 'vestido-karen', curto: 'Karen',
+    texto: 'Renda, manga bufante e cinto fino. Fica lindo em casamento, batizado e culto de festa.',
+    cores: [
+      { nome: 'Branco', fundo: '#e9dfd0', tinta: AMEIXA, amostra: '#efe4d2', foto: 0, corpo: 4 },
+      { nome: 'Lilás', fundo: '#a68ac2', tinta: AMEIXA, amostra: '#b493d8', foto: 1, corpo: 5 },
+      { nome: 'Rosa', fundo: '#df6e68', tinta: AMEIXA, amostra: '#f0716d', foto: 2, corpo: 6 },
+    ],
+  },
+  {
+    slug: 'tri-conjunto-veronica', curto: 'Verônica',
+    texto: 'Três peças de malha: blusa de gola alta, saia com botões e cardigã longo. Use juntas ou com o que você já tem no armário.',
+    cores: [
+      { nome: 'Preto', fundo: '#1a1517', tinta: SEDA, amostra: '#141112', foto: 4, corpo: 19 },
+      { nome: 'Bordô', fundo: '#5c1923', tinta: SEDA, amostra: '#7c2130', foto: 3, corpo: 11 },
+      { nome: 'Azul-royal', fundo: '#2636a0', tinta: SEDA, amostra: '#2f46cf', foto: 2, corpo: 10 },
+    ],
+  },
+  {
+    slug: 'vestido-mae-e-filha', curto: 'Mãe e Filha',
+    texto: 'O mesmo vestido no tamanho da mãe e no da filha, para as duas chegarem combinando.',
+    cores: [
+      { nome: 'Preto', fundo: '#1c1718', tinta: SEDA, amostra: '#2a2627', foto: 0, corpo: 3 },
+      { nome: 'Terracota', fundo: '#9c452f', tinta: SEDA, amostra: '#b8542f', foto: 2, corpo: 5 },
+      { nome: 'Rosa', fundo: '#c42d6c', tinta: SEDA, amostra: '#e2358a', foto: 1, corpo: 4 },
+    ],
+  },
 ];
-const pecasLuz = escolhaLuz.map((e, i) => {
-  const p = produtos.find((x) => x.slug === e.slug) ?? produtos[i];
-  return { p, foto: p.fotos[e.foto] ?? p.fotos[0] };
-});
-const texturasLuz = await Promise.all(pecasLuz.map(({ foto }) => getImage({ src: foto, width: 1080, format: 'webp', quality: 82 })));
+const revista = revistaDef
+  .map((d) => {
+    const p = produtos.find((x) => x.slug === d.slug);
+    if (!p) return null;
+    const cores = d.cores.filter((c) => p.fotos[c.foto] && p.fotos[c.corpo]);
+    return cores.length ? { ...d, p, cores } : null;
+  })
+  .filter((x) => x !== null);
+// a capa da revista: uma peça que não aparece nas páginas
+const capaPeca = produtos.find((x) => x.slug === 'vestido-ester');
+const capaFoto = capaPeca?.fotos[1] ?? capaPeca?.fotos[0];
+const dois = (n: number) => String(n).padStart(2, '0');
+const letras = (t: string) => [...t].map((l) => (l === ' ' ? ' ' : l));
 const maisPecas = [...destaques(), ...produtos.filter((p) => !destaques().includes(p))].slice(0, 12);
 const colecoes = (Object.keys(categorias) as Categoria[]).map((c) => {
   const itens = porCategoria(c);
@@ -60,45 +103,89 @@ const zapOi = linkWhatsApp('Olá! Vim pelo site da Isabella Atacadista e gostari
     <p class="manifesto__assinatura">{site.fundadora}, fundadora</p>
   </section>
 
-  <!-- 3. A luz: um anúncio que acontece enquanto a pessoa rola -->
-  <section class="luz" data-luz data-tema-secao="ameixa" data-fotos={JSON.stringify(texturasLuz.map((t) => ({ src: t.src })))} aria-labelledby="luz-titulo">
-    <div class="luz__palco">
-      <canvas class="luz__gl" data-luz-gl aria-hidden="true"></canvas>
-      <div class="luz__estatico">
-        {[0, 2, 1].map((i) => (
-          <a href={url(`produto/${pecasLuz[i].p.slug}`)}>
-            <Image src={pecasLuz[i].foto} alt={pecasLuz[i].p.nome} widths={[300, 500]} sizes="(max-width: 760px) 30vw, 20vw" format="webp" loading="lazy" />
+  <!-- 3. A revista: a coleção folheada com a rolagem -->
+  <section class="revista" data-revista data-tema-secao="seda" aria-labelledby="revista-titulo">
+    <div class="revista__palco">
+      <div class="revista__capa" data-capa>
+        <h2 class="revista__titulo" id="revista-titulo">
+          <span class="linha"><span>Folheie</span></span>
+          <span class="linha"><span>a coleção</span></span>
+        </h2>
+        {capaPeca && capaFoto && (
+          <a class="revista__capa-foto" href={url(`produto/${capaPeca.slug}`)} data-cursor="Ver">
+            <span class="revista__capa-img"><Image src={capaFoto} alt={capaPeca.nome} widths={[420, 700, 960]} sizes="(max-width: 900px) 56vw, 34vw" format="webp" loading="lazy" /></span>
+            <span class="revista__capa-legenda">Na capa: {capaPeca.nome}</span>
           </a>
-        ))}
+        )}
+        <p class="revista__sub">Role a página e veja cada peça trocar de cor.</p>
+        <ol class="revista__indice" aria-label="Nesta edição">
+          {revista.map((l, i) => (
+            <li><a href={`#look-${i}`} data-indice={i}><span class="revista__indice-nome">{l.p.nome}</span><span class="revista__indice-num">{dois(i + 1)}</span></a></li>
+          ))}
+        </ol>
+        <span class="revista__sombra" aria-hidden="true"></span>
       </div>
-      <p class="luz__texto luz__dica" data-luz-texto>Role devagar.</p>
-      <p class="luz__texto luz__abre" data-luz-texto>Agora,<br />olhe de perto.</p>
-      <div class="luz__texto luz__lado luz__lado--esq" data-luz-texto>
-        <p class="luz__rotulo">O tecido</p>
-        <p>A gente sente a trama, o peso e o toque. Se não for bom de vestir, não entra na loja.</p>
-      </div>
-      <div class="luz__texto luz__lado luz__lado--dir" data-luz-texto>
-        <p class="luz__rotulo">O caimento</p>
-        <p>Como a peça cai no corpo, em pé e sentada: no culto, no trabalho e na festa.</p>
-      </div>
-      <div class="luz__texto luz__lado luz__lado--esq" data-luz-texto>
-        <p class="luz__rotulo">O acabamento</p>
-        <p>Costura, botão e barra. Nada vai para a arara sem a gente ver de perto.</p>
-      </div>
-      <div class="luz__texto luz__final" data-luz-texto>
-        <h2 id="luz-titulo">Força e dignidade<br />são os seus vestidos.</h2>
-        <p class="luz__ref">Provérbios 31:25</p>
-      </div>
-      <a class="botao luz__cta" data-luz-cta href={url('catalogo')}>Ver a coleção</a>
-      {[0, 2, 1].map((i) => (
-        <a class="luz__peca" data-luz-link href={url(`produto/${pecasLuz[i].p.slug}`)} tabindex="-1" aria-hidden="true"></a>
+
+      {revista.map((l, i) => (
+        <article
+          class:list={['look', i % 2 === 1 && 'look--inverso']}
+          data-look
+          data-cores={JSON.stringify(l.cores.map((c) => ({ fundo: c.fundo, tinta: c.tinta })))}
+          style={`--fundo-look:${l.cores[0].fundo};--tinta-look:${l.cores[0].tinta};--n:${letras(l.curto).length}`}
+          aria-labelledby={`look-${i}`}
+        >
+          <div class="look__dentro" data-dentro>
+            <p class="look__nome" aria-hidden="true">{letras(l.curto).map((c) => <span class="letra"><span>{c}</span></span>)}</p>
+            <a class="look__foto" href={url(`produto/${l.p.slug}`)} tabindex="-1" aria-hidden="true" data-cursor="Ver">
+              {l.cores.map((c) => (
+                <span class="look__camada" data-camada>
+                  <Image src={l.p.fotos[c.foto]} alt="" widths={[480, 760, 1000]} sizes="(max-width: 900px) 66vw, 34vw" format="webp" loading="lazy" />
+                </span>
+              ))}
+            </a>
+            <span class="look__corpo" aria-hidden="true">
+              {l.cores.map((c) => (
+                <span class="look__camada" data-corpo>
+                  <Image src={l.p.fotos[c.corpo]} alt="" widths={[260, 420]} sizes="(max-width: 900px) 30vw, 14vw" format="webp" loading="lazy" />
+                </span>
+              ))}
+            </span>
+            <p class="look__nome look__nome--contorno" aria-hidden="true">{letras(l.curto).map((c) => <span class="letra"><span>{c}</span></span>)}</p>
+            <div class="look__info">
+              <p class="look__num">{dois(i + 1)} / {dois(revista.length)}</p>
+              <h3 class="look__titulo" id={`look-${i}`}>{l.p.nome}</h3>
+              <p class="look__texto">{l.texto}</p>
+              <ul class="look__cores" aria-label={`Cores do ${l.p.nome}`}>
+                {l.cores.map((c) => <li data-cor-item><span class="look__amostra" style={`--a:${c.amostra}`}></span>{c.nome}</li>)}
+              </ul>
+              <a class="look__link link-sublinhado" href={url(`produto/${l.p.slug}`)}>Ver o {l.p.nome}</a>
+            </div>
+          </div>
+          <span class="look__dobra" aria-hidden="true"></span>
+          <span class="revista__sombra" aria-hidden="true"></span>
+        </article>
       ))}
+
+      <div class="revista__fim" data-fim>
+        <p class="revista__verso">
+          <span class="linha"><span>Força e dignidade</span></span>
+          <span class="linha"><span>são os seus vestidos.</span></span>
+        </p>
+        <p class="revista__ref">Provérbios 31:25</p>
+        <div class="revista__leque">
+          {revista.map((l, i) => (
+            <a class="revista__folha" href={url(`produto/${l.p.slug}`)} style={`--r:${[-9, -3, 3, 9][i % 4]}deg;--y:${[2.2, 0, 0, 2.2][i % 4]}rem`} data-folha>
+              <Image src={l.p.fotos[l.cores[0].foto]} alt={l.p.nome} widths={[300, 480]} sizes="(max-width: 900px) 34vw, 14vw" format="webp" loading="lazy" />
+            </a>
+          ))}
+        </div>
+        <a class="botao revista__cta" href={url('catalogo')}>Ver a coleção</a>
+      </div>
     </div>
   </section>
 
-  <!-- 4. Coleções, com a luz da janela passando por cima -->
-  <section class="colecoes" data-tema-secao="seda" data-janela aria-labelledby="colecoes-titulo">
-    <canvas class="janela-gl" data-janela-gl aria-hidden="true"></canvas>
+  <!-- 4. Coleções -->
+  <section class="colecoes" data-tema-secao="seda" aria-labelledby="colecoes-titulo">
     <div class="conteiner">
       <h2 class="colecoes__titulo" id="colecoes-titulo">Por onde você<br />quer começar?</h2>
       <div class="colecoes__grade">
@@ -137,8 +224,7 @@ const zapOi = linkWhatsApp('Olá! Vim pelo site da Isabella Atacadista e gostari
   </section>
 
   <!-- 7. Fundadora -->
-  <section class="fundadora" data-tema-secao="seda" data-fundadora data-janela aria-labelledby="fundadora-titulo">
-    <canvas class="janela-gl" data-janela-gl aria-hidden="true"></canvas>
+  <section class="fundadora" data-tema-secao="seda" data-fundadora aria-labelledby="fundadora-titulo">
     <div class="conteiner fundadora__grade">
       <div class="fundadora__foto" data-fundadora-foto>
         <Picture src={fundadora} alt={`${site.fundadora}, fundadora da Isabella Atacadista`} formats={['avif', 'webp']} widths={[480, 800, 1100]} sizes="(max-width: 860px) 90vw, 45vw" loading="lazy" />
